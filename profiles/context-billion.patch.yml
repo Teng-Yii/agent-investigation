@@ -1,0 +1,11 @@
+# Apply the pinned upstream dsh.bundle.patch.yml before this overlay.
+# Startup also requires the project's readiness plugin in billion mode.
+- id: compaction-basic
+  config:
+    auto: false
+    thresholdRatio: 0.75
+    headroomTokens: 2048
+    retainTokens: 5000
+    maxTokens: 2048
+    compactionRetries: 0
+    maxOverflowRetries: 0

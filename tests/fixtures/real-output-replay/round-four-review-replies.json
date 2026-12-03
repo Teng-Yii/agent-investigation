@@ -1,0 +1,625 @@
+[
+  {
+    "caseVersion": "pilot-v102",
+    "targets": [
+      {
+        "id": "h_code_1",
+        "role": "code",
+        "text": "若该 pool.max=2 的变更确实部署到所查环境中，则并发请求在获取连接时排队等待，使单个请求的端到端耗时被放大，表现为超时；这属于条件性推断，尚需运行时证据。",
+        "evidence": [
+          {
+            "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+            "revision": 1,
+            "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+            "startLine": 2,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_code_2",
+        "role": "code",
+        "text": "连接池容量缩小是可疑诱因，但超时也可能来自下游慢查询、锁等待或网络延迟等，池等待并非唯一解释。",
+        "evidence": [
+          {
+            "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+            "revision": 1,
+            "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+            "startLine": 4,
+            "endLine": 4
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_1",
+        "role": "log",
+        "text": "连接池容量或连接持有时间不足，导致等待时间主导超时：并发 20、活跃连接仅 2、等待者 18，且 pool_wait_ms 几乎等于 total_ms。这是根据日志字段作出的静态推断，属于待验证假设：日志只记录了现象，还不能证明等待是 504 的直接原因。需要确认连接池最大连接数、连接持有耗时、超时阈值，以及 pool_wait 与 504 之间的因果链。",
+        "evidence": [
+          {
+            "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+            "revision": 1,
+            "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+            "startLine": 2,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_2",
+        "role": "log",
+        "text": "SQL 执行慢或上游服务慢，本身单独导致超时的可能性低（按日志，sql_ms 为 4–5、upstream_ms 为 18–20），但这只是基于日志计量口径的推断。如果 sql_ms 不包含排队或网络时间，或者等待连接期间又叠加了上游重试，也可能另有隐情，因此不能据此排除这两类原因。",
+        "evidence": [
+          {
+            "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+            "revision": 1,
+            "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+            "startLine": 2,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_3",
+        "role": "log",
+        "text": "优先验证连接池等待具有较高性价比：pool_wait 是可测量、占比最大的分段。但验证时需要同时采集连接池最大连接数配置、连接持有者是谁（慢查询、未关闭连接或长事务）、超时阈值，以及等待结束后的请求走向；否则无法区分“池太小”与“连接被泄漏或长期占用”。",
+        "evidence": [
+          {
+            "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+            "revision": 1,
+            "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+            "startLine": 2,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      }
+    ],
+    "sources": [
+      {
+        "id": "s1",
+        "ref": {
+          "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+          "revision": 1,
+          "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+          "startLine": 2,
+          "endLine": 2
+        },
+        "quote": "request=301 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1800 sql_ms=5 upstream_ms=20 total_ms=1850 status=504",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s2",
+        "ref": {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 2,
+          "endLine": 2
+        },
+        "quote": "- pool.max = 20",
+        "materialName": "pool-change.diff",
+        "materialKind": "code"
+      },
+      {
+        "id": "s3",
+        "ref": {
+          "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+          "revision": 1,
+          "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+          "startLine": 3,
+          "endLine": 3
+        },
+        "quote": "request=302 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1750 sql_ms=4 upstream_ms=18 total_ms=1800 status=504",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s4",
+        "ref": {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 3,
+          "endLine": 3
+        },
+        "quote": "+ pool.max = 2",
+        "materialName": "pool-change.diff",
+        "materialKind": "code"
+      },
+      {
+        "id": "s5",
+        "ref": {
+          "materialId": "db357c6d-4f1b-477d-8e8d-efba1b1e824e",
+          "revision": 1,
+          "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+          "startLine": 1,
+          "endLine": 1
+        },
+        "quote": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v102",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s6",
+        "ref": {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 4,
+          "endLine": 4
+        },
+        "quote": "// Deployment status must be verified from runtime evidence.",
+        "materialName": "pool-change.diff",
+        "materialKind": "code"
+      },
+      {
+        "id": "s7",
+        "ref": {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 1,
+          "endLine": 1
+        },
+        "quote": "SYNTHETIC ACCEPTANCE ONLY",
+        "materialName": "pool-change.diff",
+        "materialKind": "code"
+      }
+    ],
+    "replies": [
+      {
+        "reviews": [
+          {
+            "targetId": "h_code_1",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s4",
+                "relation": "premise",
+                "reason": "仅证明配置项改为 pool.max=2，未证明该变更已部署到关键环境"
+              },
+              {
+                "sourceId": "s6",
+                "relation": "gap",
+                "reason": "材料自身声明部署状态需运行时证据核实，缺部署绑定证据"
+              }
+            ],
+            "nextCheck": "核对 acceptance/pilot-v102 的部署记录或运行时生效配置，确认 pool.max 实际值，并比对变更生效时间是否早于超时窗口"
+          },
+          {
+            "targetId": "h_code_2",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "supports",
+                "reason": "该请求记录中等待占大部分耗时，但不能排除其他成因"
+              },
+              {
+                "sourceId": "s6",
+                "relation": "context",
+                "reason": "材料声明部署状态需运行时核实，说明池变更并非已确立的唯一诱因"
+              }
+            ],
+            "nextCheck": "补采锁等待、网络延迟与下游重试指标，确认这些因素在超时窗口中是否同时存在"
+          },
+          {
+            "targetId": "h_log_1",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "supports",
+                "reason": "并发20、活跃2、等待18，等待耗时几乎等于总耗时，仅属现象"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "context",
+                "reason": "第二条超时记录呈同样现象，但仍无池上限与超时阈值证据"
+              }
+            ],
+            "nextCheck": "核对运行时 pool.max、超时阈值及连接持有者与持有时长，确认等待截断与504触发的时点关系"
+          },
+          {
+            "targetId": "h_log_2",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "context",
+                "reason": "sql_ms 5、upstream_ms 20 数值偏小，但计量口径未说明"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "premise",
+                "reason": "第二条记录同样sql、上游耗时偏低，属前提而非排除性证据"
+              }
+            ],
+            "nextCheck": "核验 sql_ms 与 upstream_ms 的计量口径是否含排队、网络与重试，并取样慢查询与上游延迟分位数"
+          },
+          {
+            "targetId": "h_log_3",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "premise",
+                "reason": "仅说明pool_wait_ms为主要分段，可测性不构成验证优先级的证明"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "context",
+                "reason": "两条记录分段结构一致，但缺持有者与超时阈值信息"
+              }
+            ],
+            "nextCheck": "先取证运行时池配置与超时阈值，再采样连接持有者（慢查询、长事务、未关闭连接），区分池过小与连接被长期占用"
+          },
+          {
+            "targetId": "h_log_3",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s3",
+                "relation": "gap",
+                "reason": "缺少等待结束后的请求走向记录，无法区分排队后成功或被超时截断"
+              }
+            ],
+            "nextCheck": "按 requestId 采集等待结束后的 outcome 与超时触发点，形成 pool_wait 到 504 的时间链样本"
+          }
+        ]
+      },
+      {
+        "reviews": [
+          {
+            "targetId": "h_code_1",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s4",
+                "relation": "premise",
+                "reason": "仅证明配置改为pool.max=2，未证明已部署到当前环境"
+              },
+              {
+                "sourceId": "s6",
+                "relation": "gap",
+                "reason": "材料自述部署状态须由运行时证据核实，缺部署绑定证据"
+              }
+            ],
+            "nextCheck": "核对acceptance/pilot-v102部署记录或运行时生效配置，确认pool.max实际值及生效时间是否早于超时窗口"
+          },
+          {
+            "targetId": "h_code_2",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "context",
+                "reason": "该请求等待占比高，但材料本身不足以排除其他成因"
+              },
+              {
+                "sourceId": "s6",
+                "relation": "premise",
+                "reason": "仅说明部署状态待核实，不构成对诱因多样性的直接支持"
+              }
+            ],
+            "nextCheck": "补采锁等待、网络延迟与下游重试指标，确认是否在超时窗口内同时出现"
+          },
+          {
+            "targetId": "h_log_1",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "premise",
+                "reason": "并发20、活跃2、等待18、等待耗时接近总耗时，仅为现象"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "context",
+                "reason": "第二条记录现象一致，仍缺池上限与超时阈值口径"
+              }
+            ],
+            "nextCheck": "核对运行时pool.max、超时阈值、连接持有者与持有时长，确认等待截断与504触发时点关系"
+          },
+          {
+            "targetId": "h_log_2",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "context",
+                "reason": "sql_ms与upstream_ms偏小，但各计时段口径未说明"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "premise",
+                "reason": "第二条记录同样偏低，属前提而非排除性证据"
+              }
+            ],
+            "nextCheck": "核验sql_ms与upstream_ms是否含排队、网络与重试，并取样慢查询与上游延迟分位数"
+          },
+          {
+            "targetId": "h_log_3",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "premise",
+                "reason": "仅表明等待为主要分段且可测量，未证明验证优先级的合理性"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "context",
+                "reason": "两条记录分段结构一致，但缺持有者、池上限与超时阈值"
+              }
+            ],
+            "nextCheck": "先取证运行时池配置与超时阈值，再采样连接持有者（慢查询、长事务、未关闭连接），区分池过小与长期占用"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "caseVersion": "pilot-v103",
+    "targets": [
+      {
+        "id": "h_code_1",
+        "role": "code",
+        "text": "若 fetchInventory 的耗时代码路径确实落在数据库查询上，则其耗时可能构成请求主要耗时的组成部分；但仅凭 await 调用与 4000ms 超时设置无法确定耗时来源，也可能来自网络、连接池获取、序列化、重试或下游非数据库服务。",
+        "evidence": [
+          {
+            "materialId": "a0934c71-3277-4311-9fd4-9235683130c9",
+            "revision": 1,
+            "hash": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f",
+            "startLine": 3,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_code_2",
+        "role": "code",
+        "text": "4000ms 超时意味着该调用最长可阻塞请求约 4 秒；若缺少对该段耗时与请求其他段落的时间分解，单凭高耗时无法归因于数据库，需以分段计时或数据库侧耗时指标验证。",
+        "evidence": [
+          {
+            "materialId": "a0934c71-3277-4311-9fd4-9235683130c9",
+            "revision": 1,
+            "hash": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f",
+            "startLine": 3,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_1",
+        "role": "log",
+        "text": "按该记录的字段口径，被归为数据库耗时的 db_ms=4 远小于 inventory_ms=3600，因此至少在 request=A 这一条上，“主要耗时来自数据库”难以成立；主要耗时更可能落在 inventory 段或未拆分部分。但该文件未说明各字段的计量口径、是否互不重叠，故只能作为待验证假设，不能据此认定根因。",
+        "evidence": [
+          {
+            "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+            "revision": 1,
+            "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+            "startLine": 2,
+            "endLine": 2
+          },
+          {
+            "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+            "revision": 1,
+            "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+            "startLine": 3,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_2",
+        "role": "log",
+        "text": "db_ms=4 一项可能只是应用侧单次调用耗时，未包含连接获取、锁等待、慢 SQL 重试等数据库相关等待；若如此，则真实的数据库侧耗时可能被低估。此点为解释性假设，材料中无任何证据支持或否定。",
+        "evidence": [
+          {
+            "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+            "revision": 1,
+            "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+            "startLine": 3,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      },
+      {
+        "id": "h_log_3",
+        "role": "log",
+        "text": "total_ms=3700 与 db_ms+inventory_ms=3604 之间存在约 96ms 的差额，可能对应未列出的其他环节（如序列化、网络、排队等），或对应计时口径重叠差异；在计量口径未确认前不应把该差额当作未覆盖耗时的定论。",
+        "evidence": [
+          {
+            "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+            "revision": 1,
+            "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+            "startLine": 2,
+            "endLine": 3
+          }
+        ],
+        "kind": "hypothesis"
+      }
+    ],
+    "sources": [
+      {
+        "id": "s1",
+        "ref": {
+          "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+          "revision": 1,
+          "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+          "startLine": 2,
+          "endLine": 2
+        },
+        "quote": "request=A db_ms=4 inventory_ms=3600 total_ms=3700",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s2",
+        "ref": {
+          "materialId": "a0934c71-3277-4311-9fd4-9235683130c9",
+          "revision": 1,
+          "hash": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f",
+          "startLine": 3,
+          "endLine": 3
+        },
+        "quote": "+ await fetchInventory({timeoutMs:4000});",
+        "materialName": "inventory.diff",
+        "materialKind": "code"
+      },
+      {
+        "id": "s3",
+        "ref": {
+          "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+          "revision": 1,
+          "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+          "startLine": 3,
+          "endLine": 3
+        },
+        "quote": "This record does not include timeout status or downstream timing breakdown.",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s4",
+        "ref": {
+          "materialId": "a0934c71-3277-4311-9fd4-9235683130c9",
+          "revision": 1,
+          "hash": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f",
+          "startLine": 1,
+          "endLine": 1
+        },
+        "quote": "SYNTHETIC ACCEPTANCE ONLY",
+        "materialName": "inventory.diff",
+        "materialKind": "code"
+      },
+      {
+        "id": "s5",
+        "ref": {
+          "materialId": "61e268aa-9bb3-4c21-9efb-7ba0d9601db7",
+          "revision": 1,
+          "hash": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5",
+          "startLine": 1,
+          "endLine": 1
+        },
+        "quote": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v103",
+        "materialName": "request.log",
+        "materialKind": "log"
+      },
+      {
+        "id": "s6",
+        "ref": {
+          "materialId": "a0934c71-3277-4311-9fd4-9235683130c9",
+          "revision": 1,
+          "hash": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f",
+          "startLine": 2,
+          "endLine": 2
+        },
+        "quote": "// hypothesis: database may be slow",
+        "materialName": "inventory.diff",
+        "materialKind": "code"
+      }
+    ],
+    "replies": [
+      {
+        "reviews": [
+          {
+            "targetId": "h_code_1",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s2",
+                "relation": "premise",
+                "reason": "仅能证明存在 await 调用与 4000ms 超时，无法确认耗时代码路径落在数据库查询上"
+              },
+              {
+                "sourceId": "s6",
+                "relation": "context",
+                "reason": "注释只是作者猜测数据库可能慢，属假设性说明而非实测结论"
+              }
+            ],
+            "nextCheck": "需 fetchInventory 实现及其内部计时或数据库侧指标，确认耗时落在查询、连接池还是网络/重试"
+          },
+          {
+            "targetId": "h_code_2",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "sourceId": "s2",
+                "relation": "supports",
+                "reason": "同步等待且超时上限 4000ms，调用最长可阻塞请求约 4 秒；材料未见该段分段计时"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "premise",
+                "reason": "日志自述无下游耗时拆分，说明现有材料不足以做归因"
+              }
+            ],
+            "nextCheck": "核对 inventory 段分段计时或数据库侧耗时指标，确认 4 秒上限是否实际触及及耗时落点"
+          },
+          {
+            "targetId": "h_log_1",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "supports",
+                "reason": "同一口径下 db_ms=4 远小于 inventory_ms=3600，主要耗时难以归于数据库字段"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "context",
+                "reason": "无下游拆分与超时状态，字段计量口径未说明，只能作为待验证判断"
+              }
+            ],
+            "nextCheck": "确认 db_ms 与 inventory_ms 的计量口径及是否重叠，并补充多条非合成请求样本核对分布"
+          },
+          {
+            "targetId": "h_log_2",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s3",
+                "relation": "gap",
+                "reason": "材料未说明 db_ms 是否包含连接获取、锁等待或重试，无法判断是否低估"
+              },
+              {
+                "sourceId": "s1",
+                "relation": "context",
+                "reason": "记录仅有总耗时与两个分段，无数据库侧等待明细可供核对"
+              }
+            ],
+            "nextCheck": "核验 db_ms 的埋点位置与口径，并采集数据库侧等待/重试指标以判断是否低估"
+          },
+          {
+            "targetId": "h_log_3",
+            "verdict": "unresolved",
+            "evidence": [
+              {
+                "sourceId": "s1",
+                "relation": "context",
+                "reason": "total_ms=3700 与 db_ms+inventory_ms=3604 相差约 96ms，可能为其他环节或口径重叠"
+              },
+              {
+                "sourceId": "s3",
+                "relation": "gap",
+                "reason": "缺少计时口径与下游拆分说明，无法判定差额来源"
+              }
+            ],
+            "nextCheck": "核对两字段计时口径是否重叠及差额来源，按后端统一口径重算该条请求耗时分段"
+          }
+        ]
+      }
+    ]
+  }
+]

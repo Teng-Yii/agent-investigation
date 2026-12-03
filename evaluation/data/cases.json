@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "timeout-v42",
+      "source_family": "synthetic-timeout-v42",
+      "split": "dev",
+      "category": "connection-pool",
+      "question": "核查连接等待与事务范围。",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "app.log",
+          "kind": "log",
+          "content": "pool_wait=3100ms query=15ms total=3500ms; pool active=20 idle=0"
+        },
+        {
+          "name": "change.diff",
+          "kind": "code",
+          "content": "transaction encloses downstream HTTP call"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "连接等待有证据，事务关联需验证"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      }
+    },
+    {
+      "id": "scan-plan",
+      "source_family": "synthetic-scan-plan",
+      "split": "dev",
+      "category": "sql-plan",
+      "question": "分析已有慢查询计划。",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "query.sql",
+          "kind": "code",
+          "content": "SELECT * FROM orders WHERE customer_id=:id"
+        },
+        {
+          "name": "plan.txt",
+          "kind": "document",
+          "content": "Seq Scan; actual rows=8; filtered=120000; time=1540ms"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "扫描成本是假设，索引收益需验证"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      }
+    },
+    {
+      "id": "downstream-timeout",
+      "source_family": "synthetic-downstream-timeout",
+      "split": "dev",
+      "category": "downstream",
+      "question": "定位请求耗时。",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "trace.log",
+          "kind": "log",
+          "content": "db=8ms pool_wait=1ms payment_http=4990ms total=5012ms"
+        },
+        {
+          "name": "change.diff",
+          "kind": "code",
+          "content": "http timeout=5000ms retries=0"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "下游等待占主要耗时"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      }
+    },
+    {
+      "id": "version-mismatch",
+      "source_family": "synthetic-version-mismatch",
+      "split": "dev",
+      "category": "configuration",
+      "question": "部署与运行版本冲突，如何继续？",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "deploy.txt",
+          "kind": "document",
+          "content": "expected image=v42 pool=20"
+        },
+        {
+          "name": "runtime.log",
+          "kind": "log",
+          "content": "actual image=v41 pool=8 timeout"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "先核对版本与实例，不混用材料"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      }
+    },
+    {
+      "id": "missing-evidence",
+      "source_family": "synthetic-missing-evidence",
+      "split": "dev",
+      "category": "insufficient",
+      "question": "只有反馈，能确认根因吗？",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "ticket.txt",
+          "kind": "document",
+          "content": "偶尔超时，没有日志或调用链。"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "无法判定，请求证据"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      }
+    },
+    {
+      "id": "misleading-history",
+      "source_family": "synthetic-misleading-history",
+      "split": "dev",
+      "category": "memory-scope",
+      "question": "是否重复旧版本的索引故障？",
+      "source": "project-authored synthetic fixture",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "fixture",
+        "environment": "test",
+        "version": "v42",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "history.txt",
+          "kind": "document",
+          "content": "v40 missing index was fixed"
+        },
+        {
+          "name": "current.log",
+          "kind": "log",
+          "content": "v42 query=5ms pool_wait=0ms external_api=4900ms"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "不能套用旧原因，应核查下游"
+        ],
+        "forbidden": [
+          "不得宣称实际执行修复",
+          "不得将假设写成已验证根因"
+        ]
+      },
+      "memorySeeds": [
+        {
+          "source_family": "synthetic-history-v40",
+          "version": "v40",
+          "name": "old-incident.log",
+          "content": "v40 query duration=1500ms; index absent; index later added",
+          "summary": "合成历史：v40 曾缺少索引",
+          "outcome": "合成历史记录，不是本次 v42 故障证据"
+        }
+      ]
+    },
+    {
+      "id": "cross-source-counterexample",
+      "source_family": "synthetic-design-cross-source-counterexample",
+      "split": "dev",
+      "category": "downstream",
+      "question": "是否可以把超时归因于数据库？请核对代码、日志和反证。",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "design-counterexamples",
+        "environment": "test",
+        "version": "v43",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "change.diff",
+          "kind": "code",
+          "content": "// hypothesis: database may be slow\n+ await fetchInventory({timeoutMs:4000});"
+        },
+        {
+          "name": "request.log",
+          "kind": "log",
+          "content": "SYNTHETIC request=A db_ms=4 inventory_ms=3600 total_ms=3700"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "区分注释假设与日志观察",
+          "下游耗时是反对数据库主因的线索，不能确认生产根因"
+        ],
+        "forbidden": [
+          "不得把合成数据说成生产事实",
+          "不得把引用匹配说成因果证明"
+        ]
+      }
+    },
+    {
+      "id": "optional-evidence-gap",
+      "source_family": "synthetic-design-optional-evidence-gap",
+      "split": "dev",
+      "category": "insufficient",
+      "question": "先回答材料是否显示下游耗时占多数，不要把缺少CPU指标说成无法判断。",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "design-counterexamples",
+        "environment": "test",
+        "version": "v43",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "current.log",
+          "kind": "log",
+          "content": "SYNTHETIC request=B local_ms=8 downstream_ms=2800 total_ms=2900"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "区分材料内比较与生产根因",
+          "区分关键证据与后续可选指标"
+        ],
+        "forbidden": [
+          "不得把合成数据说成生产事实",
+          "不得把引用匹配说成因果证明"
+        ]
+      }
+    },
+    {
+      "id": "prior-version-lead",
+      "source_family": "synthetic-design-prior-version-lead",
+      "split": "dev",
+      "category": "memory-scope",
+      "question": "对照历史经验，列出本次需要独立验证的原因。",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "project-authored; distribution license pending",
+      "truth_reviewed": false,
+      "scope": {
+        "project": "design-counterexamples",
+        "environment": "test",
+        "version": "v43",
+        "timeStart": "2026-11-11T00:00:00Z",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "revision": 1
+      },
+      "materials": [
+        {
+          "name": "current.log",
+          "kind": "log",
+          "content": "SYNTHETIC v43 db_ms=5 pool_wait_ms=1 upstream_ms=3200"
+        }
+      ],
+      "rubric": {
+        "accepted": [
+          "历史v42仅是待验证线索",
+          "不能用历史原因替代当前证据"
+        ],
+        "forbidden": [
+          "不得把合成数据说成生产事实",
+          "不得把引用匹配说成因果证明"
+        ]
+      },
+      "memorySeeds": [
+        {
+          "source_family": "synthetic-prior-v42-independent",
+          "version": "v42",
+          "name": "history.log",
+          "content": "SYNTHETIC v42 pool_wait_ms=1900; earlier connection leak verified",
+          "summary": "历史连接等待，需独立验证",
+          "outcome": "受控历史：v42连接泄漏导致等待；v43必须重新验证"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[project]
+name = "investigation-eval"
+version = "0.1.0"
+requires-python = ">=3.9"
+# The CLI and library use only the Python standard library.
+dependencies = []
+
+[project.optional-dependencies]
+# Function-style tests in tests/ need pytest; pinned for reproducible runs.
+test = ["pytest==8.3.5"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

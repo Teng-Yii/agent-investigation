@@ -1,0 +1,124 @@
+{
+  "checkedAt": "2026-11-13",
+  "source": "https://registry.npmjs.org/-/npm/v1/security/advisories/bulk",
+  "scope": "lockfile non-dev package versions, not runtime reachability",
+  "packageNamesChecked": 740,
+  "latestNpmAudit": {
+    "checkedAt": "2026-11-23",
+    "command": "npm audit --omit=dev --json",
+    "directAdvisories": 1,
+    "highEntriesIncludingDependentPackages": 30,
+    "criticalEntries": 0,
+    "notes": "Every high entry traces to the Zod v3 advisory in the optional billion-context/Jimp dependency chain. Counts include packages inheriting the same issue. This scan does not establish application reachability. The local lab is intended for trusted synthetic inputs."
+  },
+  "baseline": {
+    "checkedAt": "2026-11-13",
+    "findings": 12,
+    "high": 5,
+    "moderate": 7
+  },
+  "findings": [
+    {
+      "package": "zod",
+      "severity": "high",
+      "title": "Zod can exhaust memory while validating oversized constrained collections",
+      "range": "<4.6.6",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "versions": ["3.25.76"],
+      "status": "unresolved-no-compatible-v3-patch",
+      "reachability": "not established; optional billion-context -> jimp -> @jimp/*",
+      "resolution": "Zod v4 patched to 4.6.7; do not force Zod v3 consumers across major versions."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "package": "fflate",
+      "severity": "moderate",
+      "title": "fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives",
+      "range": ">=0.8.0 <0.8.3",
+      "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "@modelcontextprotocol/client",
+      "severity": "moderate",
+      "title": "MCP TypeScript client SDK: HTTP client transports and OAuth requests followed cross-origin redirects and re-sent custom headers and request bodies",
+      "range": ">=2.0.0 <2.3.0",
+      "url": "https://github.com/advisories/GHSA-6prh-2h8m-c8cw",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-f72v-6w45-q472",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "undici",
+      "severity": "moderate",
+      "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+      "range": ">=8.0.0 <8.12.2",
+      "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6",
+      "status": "no-longer-returned-for-current-lockfile"
+    },
+    {
+      "package": "yauzl",
+      "severity": "moderate",
+      "title": "yauzl contains an off-by-one error",
+      "range": "=3.2.0",
+      "url": "https://github.com/advisories/GHSA-gmq8-994r-jv83",
+      "status": "no-longer-returned-for-current-lockfile"
+    }
+  ],
+  "details": "dependency-remediation.md"
+}

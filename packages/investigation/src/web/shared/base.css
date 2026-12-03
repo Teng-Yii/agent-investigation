@@ -1,0 +1,158 @@
+/*
+ * Shared foundation for both workbenches (single investigation and team).
+ * Imported before each app stylesheet; apps may refine tokens but should not
+ * redefine the reset, focus ring or brand colors.
+ *
+ * Breakpoints (media queries cannot read custom properties):
+ *   wide    min-width 1200px   extra room for side panels
+ *   tablet  max-width 900px    rails collapse
+ *   phone   max-width 640px    single column
+ */
+:root {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --brand: #087b86;
+  --brand-strong: #06616a;
+  /* Brand used as text; separate so dark mode can lighten text but darken fills. */
+  --brand-text: #087b86;
+  --brand-tint: #e8f4f5;
+  --brand-border: #c4e2e5;
+  --nav: #142c43;
+  --focus: #2563eb;
+
+  /* Surfaces and ink shared by both workbenches. */
+  --surface-canvas: #f3f6f8;
+  --surface-paper: #ffffff;
+  --surface-sunken: #f7f9fb;
+  --rule: #e2e8ee;
+  --rule-strong: #cfd8e1;
+  --ink-1: #17283a;
+  --ink-2: #3b4b5e;
+  --ink-3: #5b6880;
+
+  /* Incident lifecycle. Validated as a categorical set (dataviz validator, light
+     surface); always shown with a text label, never color alone. */
+  --state-open: #e5652b;
+  --state-progress: #2a78d6;
+  --state-verifying: #d99400;
+  --state-resolved: #1a9a5c;
+  --state-closed: #7d7fd0;
+  --state-stopped: #c62828;
+
+  /* Severity marks. */
+  --sev-p1: #c62828;
+  --sev-p2: #e5652b;
+  --sev-p3: #d99400;
+
+  /* Budget ledger segments (validated set); "unknown" also carries a hatch. */
+  --ledger-settled: #256abf;
+  --ledger-reserved: #14a3a8;
+  --ledger-unknown: #d99400;
+  --ledger-closing: #8a7fe0;
+  --ledger-track: #e3eaf0;
+
+  --surface-hover: #eef2f8;
+  --surface-disabled: #f2f4f7;
+  --rule-hover: #a8b6c9;
+  --ink-disabled: #8b95a6;
+  --ink-icon: #7486a3;
+  --warn-bg: #fff9ef;
+  --warn-border: #ebdfc7;
+  --warn-ink: #795e2e;
+  --danger-bg: #fff2f2;
+  --danger-border: #efcdd0;
+  --danger-ink: #9c2630;
+  --danger-accent: #b13e39;
+  --success-bg: #edf6f0;
+  --success-ink: #36664f;
+  color-scheme: light dark;
+
+  --radius-panel: 12px;
+  --radius-row: 8px;
+  --radius-chip: 999px;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+}
+/* Dark theme: same roles, own steps; the nav and rail are already dark. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #147880;
+    --brand-text: #5fc7cf;
+    --brand-strong: #0f646c;
+    --brand-tint: #14313a;
+    --brand-border: #23525b;
+    --nav: #0b1622;
+    --focus: #7aa7ff;
+    --surface-canvas: #0e161f;
+    --surface-paper: #16212c;
+    --surface-sunken: #1b2834;
+    --surface-hover: #22303d;
+    --surface-disabled: #1d2731;
+    --rule: #283746;
+    --rule-strong: #364858;
+    --rule-hover: #50657a;
+    --ink-1: #e7eef5;
+    --ink-2: #c5d1dd;
+    --ink-3: #9fb0c1;
+    --ink-disabled: #6f7f90;
+    --ink-icon: #8ea0b3;
+    --warn-bg: #2a2416;
+    --warn-border: #5b4a25;
+    --warn-ink: #f1d79a;
+    --danger-bg: #2d1719;
+    --danger-border: #6b2c32;
+    --danger-ink: #f5b6bb;
+    --danger-accent: #e0676a;
+    --success-bg: #13281d;
+    --success-ink: #9fdcb7;
+    --state-open: #d95926;
+    --state-progress: #3987e5;
+    --state-verifying: #c98500;
+    --state-resolved: #199e70;
+    --state-closed: #9085e9;
+    --state-stopped: #e34948;
+    --sev-p1: #e34948;
+    --sev-p2: #d95926;
+    --sev-p3: #c98500;
+    --ledger-settled: #3987e5;
+    --ledger-reserved: #199e70;
+    --ledger-unknown: #c98500;
+    --ledger-closing: #9085e9;
+    --ledger-track: #2a3846;
+  }
+  ::selection {
+    background: #1f5560;
+    color: #e7eef5;
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+::selection {
+  background: #cdeaec;
+  color: #073f45;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

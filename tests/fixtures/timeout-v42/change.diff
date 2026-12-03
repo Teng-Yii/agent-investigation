@@ -1,0 +1,6 @@
+--- synthetic-before.py
++++ synthetic-after.py
+@@
++async with database.transaction():
++    await downstream.fetch_order()
++    await database.save_order()

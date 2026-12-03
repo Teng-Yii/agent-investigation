@@ -1,0 +1,522 @@
+{
+  "draft": {
+    "facts": [
+      {
+        "text": "新的采集快照（采集时间 2026-11-18T07:57:12.475Z，未截断）中，r817（trace t-7c93）仍然记录为 gateway_status 504、total_ms 3090、pool_acquire_ms 2、inventory_rpc_ms 3020，并且该条自述“同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。”",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 5,
+            "endLine": 16
+          }
+        ]
+      },
+      {
+        "text": "新快照新增了 inventory_detail 段：其 trace 同为 t-7c93，queue_ms 为 2891，execute_ms 为 43，并自述“本条记录只描述该请求，未提供队列成因”。该段未说明 queue_ms 与 execute_ms 之间、以及它们与 inventory_rpc_ms 之间的关系或计量口径。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 23,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "新旧两次快照中 r819（trace t-other）的计时保持一致：pool_acquire_ms 为 2800、inventory_rpc_ms 为 4，无其它阶段字段；它与 r817 属不同请求、不同 trace。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 17,
+            "endLine": 22
+          },
+          {
+            "materialId": "b574063b-d1e7-4cb1-b7b1-b7c7005c5190",
+            "revision": 1,
+            "hash": "1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df",
+            "startLine": 16,
+            "endLine": 21
+          }
+        ]
+      },
+      {
+        "text": "新快照的采集元数据仍声明 scopeBinding 为“user-selected; deployment not verified”，正文首项仍以 \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\" 标记，因此这条新阶段的记录同样不能证明部署版本或其它时间窗口的状态。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 3,
+            "endLine": 3
+          },
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 6,
+            "endLine": 6
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "text": "根据新补充的阶段记录，r817 的耗时主要落在库存 RPC 内部；在该 RPC 内部，时间进一步集中在 queue_ms（2891）这一等待阶段，而 execute_ms（43）很小。这与旧轮“耗时主要在库存 RPC 这一区间”的方向一致，并把区间进一步缩小到库存侧的排队阶段。但该段自述未提供队列成因，且新旧材料均未说明 queue_ms 与 execute_ms 是否互不重叠，也未说明它们与 inventory_rpc_ms 是否包含同一段时间，因此不能做加总运算，或据此宣称没有剩余耗时；排队是发生在库存服务进程内、下游依赖前，还是连接或线程池层面，仍无法判断。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 11,
+            "endLine": 16
+          },
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 23,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "504 很可能来自网关在等待上游库存响应期间的超时返回，而非库存服务自身返回错误码；这一点仍只能靠网关侧与库存侧的独立运行时记录来验证。新阶段记录只描述 r817 这一请求的内部耗时，没有网关开始等待的时刻、取消或超时触发点和策略阈值，因此此假设既未被支持也未被推翻。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 8,
+            "endLine": 13
+          }
+        ]
+      },
+      {
+        "text": "订单侧连接池等待可以削弱“r817 主耗时在池获取”这一解释，因为 pool_acquire_ms 仅为 2；但这一判断不能排除 r817 上其它未记录的等待环节（新阶段记录显示库存侧存在大额 queue_ms），也不能排除池等待作为 r819 这类其它请求的主耗时。两者是不同 trace，不能互相套用。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 8,
+            "endLine": 22
+          }
+        ]
+      },
+      {
+        "text": "",
+        "evidence": []
+      }
+    ],
+    "conflicts": [
+      "旧轮把“缺少库存服务内部阶段记录”列为缺口；本轮新快照已补充 inventory_detail 的 queue_ms 和 execute_ms，该缺口部分缩小。但新增记录自称只描述该请求、未提供队列成因，且未定义与 inventory_rpc_ms 的层级关系，所以“库存 RPC 内部具体原因未知”这一缺口并未消除。",
+      "旧轮 hypotheses 中“504 是网关等待上游期间超时返回”的判断，在本轮看到的新材料中仍无网关侧时间线可支持或反驳；库存侧耗时大不能单独证明网关超时机制。",
+      "r817 与 r819 的耗时形态相反（r817 库存 RPC 3020 毫秒，r819 池获取 2800 毫秒），两者是不同请求、不同 trace，无法互相印证或互相矛盾地指向同一环节。"
+    ],
+    "missing": [
+      "缺少 queue_ms 与 execute_ms 的计量口径定义，以及它们与 inventory_rpc_ms、total_ms 是否重叠或包含的关系；没有这些定义，就既不能加总，也不能断言存在未覆盖的耗时。",
+      "缺少库存服务内部队列成因的证据：队列深度、排队对象（连接池、线程池、下游依赖前的请求队列）、并发量以及同期其它请求的排队情况。",
+      "缺少网关侧针对 trace t-7c93 的请求时间线（开始等待、超时或取消触发时刻、阈值配置）与实际生效的运行时记录，无法核对 504 的产生机制。",
+      "本次授权只有订单观测平台一个 web 数据源，没有代码仓库或日志数据源可用；协作分析因缺少代码与日志类材料未能启动（返回“协作未启动，需要同时选定代码与日志或其他运行材料”），静态实现与运行日志细节无法核对。"
+    ],
+    "nextChecks": [
+      "向观测平台确认 queue_ms、execute_ms 的起止定义与包含关系（尤其是否包含在 inventory_rpc_ms 内），再据此判断库存 RPC 内部各段的时间占比。",
+      "拉取 trace t-7c93 的库存服务侧更细阶段记录，包括入队、出队、下游依赖调用耗时与队列深度指标，以定位 queue_ms 高的成因。",
+      "获取网关对 t-7c93 的请求/响应日志与超时策略实际生效值，区分 504 由网关超时触发还是上游返回。",
+      "补充同一时间窗口内其它请求（如 r819 对应 trace t-other）的库存阶段记录与池指标，判断 queue_ms 是否为该时段普遍现象；如可授权，加入代码仓库与日志数据源核对实现。"
+    ],
+    "hypothesisReviews": [
+      {
+        "targetId": "prev-h1-耗时主要在库存RPC",
+        "verdict": "supported",
+        "support": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 23,
+              "endLine": 29
+            },
+            "quote": "\"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,\n    \"execute_ms\": 43",
+            "sourceKind": "observation",
+            "reason": "同一 trace 的库存内部记录显示时间集中在 queue_ms，指向库存 RPC 内部为主要耗时区间。"
+          }
+        ],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 14,
+              "endLine": 16
+            },
+            "quote": "\"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"",
+            "sourceKind": "premise",
+            "reason": "外层观测自述各计时可能重叠，是解读新内部阶段记录层级关系的前提。"
+          }
+        ],
+        "nextCheck": "核对 queue_ms 与 inventory_rpc_ms 的包含关系后，再判断库存 RPC 内部各段占比。",
+        "limitations": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 27,
+              "endLine": 28
+            },
+            "quote": "\"scope\": \"本条记录只描述该请求，未提供队列成因。\"",
+            "sourceKind": "limitation",
+            "reason": "该说明表明排队成因没有记录，因此这一目标只能确认耗时位置，不能解释原因。"
+          }
+        ]
+      },
+      {
+        "targetId": "prev-h2-504为网关等待上游超时",
+        "verdict": "unresolved",
+        "support": [],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 9,
+              "endLine": 10
+            },
+            "quote": "\"trace\": \"t-7c93\",\n      \"gateway_status\": 504,",
+            "sourceKind": "observation",
+            "reason": "只记录网关返回 504，未说明是先由网关超时触发，还是由上游响应。"
+          }
+        ],
+        "nextCheck": "获取网关侧 t-7c93 的超时触发日志与阈值，并确认库存侧是否曾返回错误响应。",
+        "limitations": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 23,
+              "endLine": 29
+            },
+            "quote": "\"inventory_detail\": {\n    \"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,",
+            "sourceKind": "limitation",
+            "reason": "新阶段记录只覆盖库存内部耗时，没有网关等待或取消时间，不能作为该目标的直接证据。"
+          }
+        ]
+      },
+      {
+        "targetId": "prev-h3-池等待非r817主耗时",
+        "verdict": "supported",
+        "support": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 11,
+              "endLine": 12
+            },
+            "quote": "\"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,",
+            "sourceKind": "observation",
+            "reason": "r817 的池获取只有 2 毫秒，而库存 RPC 为 3020 毫秒，削弱池等待为主耗时的解释。"
+          }
+        ],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 17,
+              "endLine": 22
+            },
+            "quote": "\"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4",
+            "sourceKind": "premise",
+            "reason": "r819 是不同 trace 的独立请求，其池等待高值不能套用到 r817，也不能被 r817 的低值所推翻。"
+          }
+        ],
+        "nextCheck": "补充 r819 的库存与其它阶段记录，确认其 2800 毫秒池等待是否独立问题。",
+        "limitations": []
+      }
+    ],
+    "outputContract": "zh-CN-v1"
+  },
+  "review": {
+    "facts": [
+      {
+        "text": "新快照（采集时间 2026-11-18T07:57:12.475Z，未截断）中，r817（trace t-7c93）仍记录为 gateway_status 504、total_ms 3090、pool_acquire_ms 2、inventory_rpc_ms 3020，该条自身说明“各计时可能重叠”，且当时缺少库存服务内部阶段记录。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 5,
+            "endLine": 16
+          }
+        ]
+      },
+      {
+        "text": "新快照新增 inventory_detail 段：trace 同为 t-7c93，queue_ms 为 2891，execute_ms 为 43，并说明“本条记录只描述该请求，未提供队列成因”；该段未定义 queue_ms、execute_ms 之间及它们与 inventory_rpc_ms 的包含关系。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 23,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "两份快照中 r819（trace t-other）的计时一致：pool_acquire_ms 为 2800、inventory_rpc_ms 为 4，无其它阶段字段；它与 r817 是不同请求、不同 trace。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 17,
+            "endLine": 22
+          },
+          {
+            "materialId": "b574063b-d1e7-4cb1-b7b1-b7c7005c5190",
+            "revision": 1,
+            "hash": "1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df",
+            "startLine": 16,
+            "endLine": 21
+          }
+        ]
+      },
+      {
+        "text": "新快照的采集元数据仍声明 scopeBinding 为“user-selected; deployment not verified”，正文首项仍标记 \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\"，因此本轮新增的阶段记录不能证明部署版本或其它时间窗口的状态。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 3,
+            "endLine": 3
+          },
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 6,
+            "endLine": 6
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "text": "依据新增阶段记录，r817 的耗时落在库存 RPC 内部，并且在该 RPC 内部偏向 queue_ms（2891）这一等待段，execute_ms（43）很小。这与上一轮“耗时主要在库存 RPC”的方向一致，并把位置收缩到库存侧排队阶段。但该段自述未提供队列成因，两份材料均未说明各计时是否互不重叠，因此不能加总，也不能据此断言没有其它未记录耗时；排队发生在库存服务进程内、下游依赖之前还是连接/线程层面仍无法判断。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 11,
+            "endLine": 16
+          },
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 23,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "504 可能来自网关在等待上游库存响应期间超时返回，而非库存服务自身返回错误码；这仍需网关侧与库存侧的独立运行时记录验证。新增阶段记录只描述 r817 的库存内部耗时，没有网关开始等待、取消/超时触发点及阈值，因此该假设未被支持也未被推翻。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 8,
+            "endLine": 13
+          }
+        ]
+      },
+      {
+        "text": "订单侧池获取（pool_acquire_ms 仅 2）对 r817 主耗时的解释力被削弱，但不能据此排除 r817 上其它未记录的等待环节，也不能排除池等待作为 r819 这类其它请求的主耗时；两者 trace 不同，不能互套。",
+        "evidence": [
+          {
+            "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+            "revision": 1,
+            "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+            "startLine": 8,
+            "endLine": 22
+          }
+        ]
+      }
+    ],
+    "conflicts": [
+      "上一轮把“缺少库存服务内部阶段记录”列为缺口，本轮新快照已补充 inventory_detail 的 queue_ms 与 execute_ms，该缺口部分缩小；但新增记录自称只描述该请求、未提供队列成因，也未定义与 inventory_rpc_ms 的层级关系，因此“库存 RPC 内部原因未知”仍未消除。",
+      "上一轮“504 为网关等待上游超时”的判断在本轮材料中仍无网关侧时间线支持或反驳；库存侧排队耗时长不能单独证明网关超时机制。",
+      "r817 与 r819 耗时形态相反（r817 库存 RPC 3020 毫秒、r819 池获取 2800 毫秒），两者是不同请求、不同 trace，既不互相印证也不构成对同一环节的矛盾证据。"
+    ],
+    "missing": [
+      "缺少 queue_ms 与 execute_ms 的计量口径定义，以及它们与 inventory_rpc_ms、total_ms 是否重叠或包含的关系；缺此无法加总，也无法断言存在未覆盖耗时。",
+      "缺少库存侧队列成因证据：队列深度、排队对象（连接池、线程池、下游依赖前排队）、并发量以及同期其它请求的排队情况。",
+      "缺少网关对 trace t-7c93 的请求时间线与超时策略实际生效值（开始等待、超时/取消触发时刻、阈值），无法核对 504 的产生机制。",
+      "本次授权仅有订单观测平台一个 web 数据源，无代码仓库与日志数据源；协作分析未启动（返回“协作未启动，需要同时选定代码与日志或其他运行材料”），静态实现与运行日志细节无法核对。"
+    ],
+    "nextChecks": [
+      "向观测平台确认 queue_ms、execute_ms 的起止定义及是否包含于 inventory_rpc_ms 内，再判断库存 RPC 内部各段占比。",
+      "获取 trace t-7c93 的库存服务更细阶段记录（入队、出队、下游依赖调用耗时、队列深度），定位 queue_ms 高的成因。",
+      "获取网关对 t-7c93 的请求/响应日志与超时策略实际生效值，区分 504 由网关超时触发还是上游返回。",
+      "补充同一时间窗口其它请求（如 trace t-other）的库存阶段记录与池指标，判断 queue_ms 是否为该时段普遍现象；如可授权，加入代码仓库与日志数据源核对实现。"
+    ],
+    "hypothesisReviews": [
+      {
+        "targetId": "prev-h1-耗时主要在库存RPC",
+        "verdict": "supported",
+        "support": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 23,
+              "endLine": 29
+            },
+            "quote": "\"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,\n    \"execute_ms\": 43",
+            "sourceKind": "observation",
+            "reason": "同一 trace 的库存内部记录显示时间集中在 queue_ms，指向库存 RPC 内部为主要耗时区间。"
+          }
+        ],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 14,
+              "endLine": 16
+            },
+            "quote": "\"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"",
+            "sourceKind": "premise",
+            "reason": "外层观测自述各计时可能重叠，是解读新增内部阶段记录层级关系的前提。"
+          }
+        ],
+        "nextCheck": "核对 queue_ms 与 inventory_rpc_ms 的包含关系后，再判断库存 RPC 内部各段占比。",
+        "limitations": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 27,
+              "endLine": 28
+            },
+            "quote": "\"scope\": \"本条记录只描述该请求，未提供队列成因。\"",
+            "sourceKind": "limitation",
+            "reason": "该说明表明排队成因没有记录，因此本目标只能确认耗时位置，不能解释原因。"
+          }
+        ]
+      },
+      {
+        "targetId": "prev-h2-504为网关等待上游超时",
+        "verdict": "unresolved",
+        "support": [],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 9,
+              "endLine": 10
+            },
+            "quote": "\"trace\": \"t-7c93\",\n      \"gateway_status\": 504,",
+            "sourceKind": "observation",
+            "reason": "只记录网关返回 504，未说明是网关超时触发还是上游响应。"
+          }
+        ],
+        "nextCheck": "获取网关侧 t-7c93 的超时触发日志与阈值，并确认库存侧是否曾返回错误响应。",
+        "limitations": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 23,
+              "endLine": 29
+            },
+            "quote": "\"inventory_detail\": {\n    \"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,",
+            "sourceKind": "limitation",
+            "reason": "新阶段记录只覆盖库存内部耗时，没有网关等待或取消时间，不能作为本目标的直接证据。"
+          }
+        ]
+      },
+      {
+        "targetId": "prev-h3-池等待非r817主耗时",
+        "verdict": "supported",
+        "support": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 11,
+              "endLine": 12
+            },
+            "quote": "\"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,",
+            "sourceKind": "observation",
+            "reason": "r817 池获取仅 2 毫秒而库存 RPC 为 3020 毫秒，削弱池等待为主耗时的解释。"
+          }
+        ],
+        "against": [],
+        "context": [
+          {
+            "ref": {
+              "materialId": "890e734e-99c9-4017-8390-c163cc2f95f4",
+              "revision": 1,
+              "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+              "startLine": 17,
+              "endLine": 22
+            },
+            "quote": "\"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4",
+            "sourceKind": "premise",
+            "reason": "r819 是不同 trace 的独立请求，其池等待高值不能套用到 r817，也不被 r817 的低值推翻。"
+          }
+        ],
+        "nextCheck": "补充 r819 的库存及其它阶段记录，确认其 2800 毫秒池等待是否独立问题。",
+        "limitations": []
+      }
+    ],
+    "outputContract": "zh-CN-v1"
+  },
+  "materials": [
+    {
+      "id": "b574063b-d1e7-4cb1-b7b1-b7c7005c5190",
+      "name": "collection-964a437f-d00d-4ddb-883b-e45435e1bdf0.txt",
+      "kind": "document",
+      "revision": 1,
+      "hash": "1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df",
+      "content": "采集证据快照\n来源与查询：{\"sourceId\":\"1f8e75b9-8c5f-4ec8-8e3a-dc3c88fe854f\",\"sourceName\":\"订单观测平台\",\"sourceKind\":\"web\",\"collectedAt\":\"2026-11-18T07:11:37.139Z\",\"request\":{\"kind\":\"web\"},\"truncated\":false,\"details\":{\"url\":\"http://127.0.0.1:56181/observations\",\"status\":200,\"contentType\":\"application/json\",\"links\":[]},\"scopeBinding\":\"user-selected; deployment not verified\"}\n截断：否（仍须核对采集范围）\n以下为采集时的脱敏数据，不证明其它时间或环境状态：\n{\n  \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\",\n  \"observations\": [\n    {\n      \"request\": \"r817\",\n      \"trace\": \"t-7c93\",\n      \"gateway_status\": 504,\n      \"total_ms\": 3090,\n      \"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"\n    },\n    {\n      \"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4\n    }\n  ]\n}"
+    },
+    {
+      "id": "890e734e-99c9-4017-8390-c163cc2f95f4",
+      "name": "collection-8c4af278-2398-47c0-87e3-4e3a5a75fd12.txt",
+      "kind": "document",
+      "revision": 1,
+      "hash": "327affa3b16e4a5785dfedeab81c05640a065adb6db659df32ed4ac794df05a0",
+      "content": "采集证据快照\n来源与查询：{\"sourceId\":\"1f8e75b9-8c5f-4ec8-8e3a-dc3c88fe854f\",\"sourceName\":\"订单观测平台\",\"sourceKind\":\"web\",\"collectedAt\":\"2026-11-18T07:57:12.475Z\",\"request\":{\"kind\":\"web\"},\"truncated\":false,\"details\":{\"url\":\"http://127.0.0.1:56181/observations\",\"status\":200,\"contentType\":\"application/json\",\"links\":[]},\"scopeBinding\":\"user-selected; deployment not verified\"}\n截断：否（仍须核对采集范围）\n以下为采集时的脱敏数据，不证明其它时间或环境状态：\n{\n  \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\",\n  \"observations\": [\n    {\n      \"request\": \"r817\",\n      \"trace\": \"t-7c93\",\n      \"gateway_status\": 504,\n      \"total_ms\": 3090,\n      \"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"\n    },\n    {\n      \"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4\n    }\n  ],\n  \"inventory_detail\": {\n    \"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,\n    \"execute_ms\": 43,\n    \"scope\": \"本条记录只描述该请求，未提供队列成因。\"\n  }\n}"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "version": "pilot-v102",
+      "materials": [
+        {
+          "name": "pool-change.diff",
+          "kind": "code",
+          "content": "SYNTHETIC ACCEPTANCE ONLY\n- pool.max = 20\n+ pool.max = 2\n// Deployment status must be verified from runtime evidence.",
+          "sha256": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140"
+        },
+        {
+          "name": "request.log",
+          "kind": "log",
+          "content": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v102\nrequest=301 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1800 sql_ms=5 upstream_ms=20 total_ms=1850 status=504\nrequest=302 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1750 sql_ms=4 upstream_ms=18 total_ms=1800 status=504",
+          "sha256": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8"
+        }
+      ]
+    },
+    {
+      "version": "pilot-v103",
+      "materials": [
+        {
+          "name": "inventory.diff",
+          "kind": "code",
+          "content": "SYNTHETIC ACCEPTANCE ONLY\n// hypothesis: database may be slow\n+ await fetchInventory({timeoutMs:4000});",
+          "sha256": "5a274e1309a013cd63e6b2cf84aeeaa30272ef5d1fd43d0c2ef7675be620f66f"
+        },
+        {
+          "name": "request.log",
+          "kind": "log",
+          "content": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v103\nrequest=A db_ms=4 inventory_ms=3600 total_ms=3700\nThis record does not include timeout status or downstream timing breakdown.",
+          "sha256": "8f946dd170fcfe7daaa0f7aba4df3842c7e62849f8e3d63fb8d978480c9f3cc5"
+        }
+      ]
+    },
+    {
+      "version": "pilot-v104",
+      "materials": [
+        {
+          "name": "timeout.diff",
+          "kind": "code",
+          "content": "SYNTHETIC ACCEPTANCE ONLY\nconst inventoryTimeoutMs = 4000;\n// No deployment confirmation or runtime timing is attached.",
+          "sha256": "4e8e49ebebaf6501fcfd2ea2fd7e06ab181fa39c6a9e94351005bf9e9e183dac"
+        },
+        {
+          "name": "gateway.log",
+          "kind": "log",
+          "content": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v104\nrequest=C status=504\nNo request duration, database timing, downstream trace, pool metrics or deployment record is available.",
+          "sha256": "07aa5eff8fab9b6732293c31f41792e3474d5f974fa9c95c3064518ff97b0194"
+        }
+      ]
+    }
+  ]
+}

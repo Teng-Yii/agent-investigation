@@ -1,0 +1,27 @@
+{
+  "version": "deepseek-cny-peak-20261113T071414Z",
+  "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "currency": "CNY",
+  "capturedAt": "2026-11-13T07:14:14Z",
+  "expiresAt": "2026-11-14T07:14:14Z",
+  "models": {
+    "deepseek-flash": {
+      "contextWindow": 1048576,
+      "maxOutputTokens": 393216,
+      "peakCNYRates": {
+        "input": "2",
+        "cacheRead": "0.04",
+        "output": "8"
+      }
+    },
+    "deepseek-v4-pro": {
+      "contextWindow": 1048576,
+      "maxOutputTokens": 393216,
+      "peakCNYRates": {
+        "input": "9",
+        "cacheRead": "0.30",
+        "output": "27"
+      }
+    }
+  }
+}

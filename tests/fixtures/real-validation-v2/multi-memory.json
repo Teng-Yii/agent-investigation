@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "scope": {
+    "project": "agent-validation-v2",
+    "environment": "synthetic",
+    "version": "v42",
+    "timeStart": "2026-11-12T00:00:00Z",
+    "timeEnd": "2026-11-12T01:00:00Z",
+    "revision": 1
+  },
+  "question": "请按代码与日志分工调查。先用 memory_search 查询 memory-fixture-20261112，并按需读取详情；历史只提供线索，结论必须根据当前材料。报告自然语言使用简体中文，准确区分项目和环境。",
+  "materials": [
+    {
+      "name": "current.log",
+      "kind": "log",
+      "content": "SYNTHETIC CURRENT INCIDENT\npool_wait=2ms db=5ms downstream=3400ms total=3500ms\nTime/version scope is user-selected, not verified deployment."
+    },
+    {
+      "name": "change.diff",
+      "kind": "code",
+      "content": "SYNTHETIC CODE CHANGE\n- await callDownstream({ timeout: 1000 });\n+ await callDownstream({ timeout: 4000 });\n// transaction scope unchanged"
+    }
+  ]
+}

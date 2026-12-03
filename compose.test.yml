@@ -1,0 +1,16 @@
+name: agent-investigation-tests
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: investigation_test
+    ports:
+      - "127.0.0.1:55439:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d investigation_test"]
+      interval: 1s
+      timeout: 2s
+      retries: 20

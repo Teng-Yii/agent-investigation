@@ -1,0 +1,217 @@
+/* Shared visual primitives: lifecycle track, segmented bar, status marks. */
+
+/* ---- Lifecycle track ---------------------------------------------------- */
+.lifecycle {
+  --track-done: var(--brand);
+  --track-current: var(--brand);
+  margin: 4px 0 0;
+}
+.lifecycle[data-tone="waiting"] {
+  --track-current: var(--state-verifying);
+}
+.lifecycle[data-tone="stopped"] {
+  --track-current: var(--state-stopped);
+}
+.lifecycle ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lifecycle li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 8px;
+}
+/* Connector from this node to the next one. */
+.lifecycle li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 18px;
+  right: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rule-strong);
+}
+.lifecycle li[data-step="done"]:not(:last-child)::after {
+  background: var(--track-done);
+}
+.lifecycle-node {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface-paper);
+  border: 2px solid var(--rule-strong);
+}
+.lifecycle li[data-step="done"] .lifecycle-node {
+  background: var(--track-done);
+  border-color: var(--track-done);
+}
+.lifecycle li[data-step="current"] .lifecycle-node {
+  background: var(--surface-paper);
+  border: 4px solid var(--track-current);
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--track-current) 18%, transparent);
+}
+.lifecycle-label {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.lifecycle li[data-step="current"] .lifecycle-label {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.lifecycle-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* ---- Segmented bar ------------------------------------------------------ */
+.segmented {
+  margin: 0;
+}
+.segmented-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+  background: var(--surface-paper);
+}
+.segmented-part {
+  min-width: 4px;
+  flex-basis: 0;
+  background: var(--part);
+}
+.segmented-part:first-child {
+  border-radius: var(--radius-chip) 0 0 var(--radius-chip);
+}
+.segmented-part:last-child {
+  border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+}
+.segmented-part:only-child {
+  border-radius: var(--radius-chip);
+}
+[data-hatched] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(255 255 255 / 0.55) 0 2px,
+    transparent 2px 5px
+  );
+  background-color: var(--part);
+}
+.segmented-empty {
+  flex: 1;
+  background: var(--ledger-track);
+}
+.segmented-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.segmented-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.segmented-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--part);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 14%, transparent);
+}
+.segmented-legend b {
+  font-weight: 600;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Status and severity marks ----------------------------------------- */
+[data-state="open"] {
+  --state: var(--state-open);
+}
+[data-state="in_progress"],
+[data-state="running"],
+[data-state="queued"] {
+  --state: var(--state-progress);
+}
+[data-state="verifying"],
+[data-state="waiting_user"],
+[data-state="paused_budget"] {
+  --state: var(--state-verifying);
+}
+[data-state="resolved"],
+[data-state="completed"],
+[data-state="succeeded"] {
+  --state: var(--state-resolved);
+}
+[data-state="closed"],
+[data-state="partial"] {
+  --state: var(--state-closed);
+}
+[data-state="failed"],
+[data-state="cancelled"],
+[data-state="invalidated"] {
+  --state: var(--state-stopped);
+}
+.state-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--state, var(--ink-3));
+}
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px 1px 6px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  color: var(--ink-1);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.severity::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--sev, var(--ink-3));
+}
+.severity[data-severity="P1"] {
+  --sev: var(--sev-p1);
+}
+.severity[data-severity="P2"] {
+  --sev: var(--sev-p2);
+}
+.severity[data-severity="P3"] {
+  --sev: var(--sev-p3);
+}
+@media (forced-colors: active) {
+  .state-dot,
+  .severity::before,
+  .segmented-part,
+  .lifecycle-node {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "actor": "synthetic-validation-seed",
+  "source_family": "independent-history-fixture",
+  "marker": "memory-fixture-20261112",
+  "scope": {
+    "project": "agent-validation-v2",
+    "environment": "synthetic",
+    "version": "v42",
+    "timeStart": "2026-11-11T00:00:00Z",
+    "timeEnd": "2026-11-11T01:00:00Z",
+    "revision": 1
+  },
+  "material": {
+    "name": "synthetic-history.log",
+    "kind": "log",
+    "content": "SYNTHETIC HISTORY\npool_wait=3100ms db=15ms total=3500ms; active=20 idle=0\nHistorical fixture only, not proof of the new incident."
+  },
+  "summary": "合成历史 memory-fixture-20261112：历史样本出现明显连接等待。",
+  "outcome": "受控合成种子：历史等待占主要耗时；新事件仍须独立验证。"
+}

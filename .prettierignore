@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+test-results/
+.research/
+.runtime/
+.superpowers/
+package-lock.json
+docs/
+tests/fixtures/
+evaluation/data/
+evaluation/config/
+*.md

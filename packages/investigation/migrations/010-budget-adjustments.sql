@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS budget_adjustments(event_id uuid PRIMARY KEY,account_id text NOT NULL REFERENCES budget_accounts(id) ON DELETE CASCADE,previous_units numeric(38,0) NOT NULL,next_units numeric(38,0) NOT NULL,created_at timestamptz NOT NULL DEFAULT now());

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Investigation · 开始使用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f3;color:#18322e;font:17px/1.75 system-ui,sans-serif}main{max-width:850px;margin:0 auto;padding:36px max(18px,4vw) 60px;background:#fff}h1,h2{line-height:1.3}h1{font-size:clamp(31px,6vw,48px);margin:0 0 12px}h2{font-size:23px;margin-top:28px}p{margin:10px 0}nav{display:flex;flex-wrap:wrap;gap:8px 12px;margin:24px 0}a{color:#135e4a;text-underline-offset:3px}nav a{background:#e8f3ed;border-radius:7px;padding:9px 13px}pre{background:#203b37;color:white;padding:16px;border-radius:8px;overflow:auto;font-size:14px}details{padding:9px 14px;border:1px solid #d4dfd9;border-radius:6px}summary{cursor:pointer}li+li{margin-top:5px}
+</style>
+</head>
+<body><main>
+<h1>Agent Investigation</h1>
+<p><strong>源码公开，仅限非商用。</strong>本项目原创源码、文档与合成示例适用 <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>；第三方组件保留各自许可，见 <a href="NOTICE">NOTICE</a>。</p>
+<p>首次下载源码时，先阅读根目录 README.md 与“项目笔记”目录。按本页步骤安装依赖并执行 npm run build:web 后，下方链接即可离线打开图文教程。</p>
+<nav aria-label="项目资料">
+<a href="docs/tutorial/07-case-study.html">订单案例走读</a>
+<a href="docs/tutorial/06-developer.html">项目架构</a>
+<a href="docs/tutorial/index.html">项目介绍</a>
+<a href="docs/tutorial/02-configuration.html">安装与部署</a>
+<a href="docs/tutorial/03-workbench.html">动手练习</a>
+<a href="docs/tutorial/05-topics.html">技术亮点</a>
+<a href="docs/tutorial/07-highlights.html">简历描述</a>
+<a href="docs/tutorial/07-interview.html">面试 Q&amp;A</a>
+</nav>
+<p>看评测时可打开<a href="docs/tutorial/05-eval.html">评测教程</a>及随包的 <a href="docs/reproducibility/missing-evidence-simulated.jsonl" download>模拟评测原始记录</a>。</p>
+<h2>启动免 Key 模拟工作台</h2>
+<p>准备 Node.js 24.9 或更新版本、npm、浏览器和 PostgreSQL。终端进入解压后含 <code>package.json</code> 的目录。</p>
+<ol>
+<li>如果使用 Docker，先运行 <code>docker compose -f compose.local.yml up -d --wait</code>。也可以使用已有的本机 PostgreSQL，按安装与部署一页配置账号与端口。</li>
+<li>安装依赖并启动。本次使用模拟模型，无需供应商 Key。</li>
+</ol>
+<pre><code>npm ci --ignore-scripts --no-audit
+npm run setup
+npm run build:web
+npm run start:demo -- --local-personal</code></pre>
+<p>终端显示就绪后打开<a href="http://127.0.0.1:4330/">本机工作台 4330</a>。数据库如果使用 5432，把启动命令末尾加上 <code>--db-port 5432</code>。</p>
+<h2>完成第一笔调查</h2>
+<p>先用一行日志验证报告能回到原文，再按<a href="docs/tutorial/03-workbench.html">流程练习</a>切到代码与日志的协作。想继续深挖，打开<a href="docs/tutorial/05-topics.html">技术专题</a>查看成果验收、记忆撤回和长上下文恢复。</p>
+<p>选「个人项目」并在「补充资料」添加 <a href="examples/orders/order-timing.txt">样例日志</a>，询问订单请求 r418 主要慢在排队还是执行，开始调查后点开报告里的证据引用。</p>
+<details><summary>接自己的模型或打开 DSH</summary><p>接真实模型时先停止模拟服务，再执行 <code>npm start</code>，从首页「配置模型」填写自己的凭据与预算。需要 DSH 时保持工作台运行，在另一个终端执行 <code>npm run start:dsh</code>，通过终端给出的地址打开「调查助手」。详细步骤见安装与部署。</p></details>
+</main></body></html>

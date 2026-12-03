@@ -1,0 +1,1 @@
+2026-11-11T00:10:00Z service=orders version=v42 env=test request_id=fixture-1 connection_wait_ms=1800 total_ms=2050 error=deadline_exceeded

@@ -1,0 +1,3 @@
+- insert:
+    - id: investigation-workbench-client
+      name: "@investigation/dsh-workbench"

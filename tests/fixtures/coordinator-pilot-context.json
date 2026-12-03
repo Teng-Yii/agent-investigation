@@ -1,0 +1,297 @@
+{
+  "provenance": {
+    "source": "saved model reports over project-authored synthetic case",
+    "runId": "6d613514-1f51-42b5-addb-58f8216d2fa4",
+    "caseId": "cross-source-counterexample",
+    "truth_reviewed": false
+  },
+  "inv": {
+    "id": "6d613514-1f51-42b5-addb-58f8216d2fa4",
+    "scope": {
+      "project": "eval:8791e453-6203-48db-b7df-3fd557903152",
+      "timeEnd": "2026-11-11T01:00:00Z",
+      "version": "v43",
+      "revision": 1,
+      "timeStart": "2026-11-11T00:00:00Z",
+      "environment": "test"
+    },
+    "question": "是否可以把超时归因于数据库？请核对代码、日志和反证。",
+    "material_ids": [
+      "51a8c3d9-29f4-43ba-bf66-9db3a789edf3",
+      "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+    ],
+    "status": "partial"
+  },
+  "materials": [
+    {
+      "id": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3",
+      "name": "change.diff",
+      "content": "// hypothesis: database may be slow\n+ await fetchInventory({timeoutMs:4000});",
+      "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+      "revision": 1,
+      "scope": {
+        "project": "eval:8791e453-6203-48db-b7df-3fd557903152",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "version": "v43",
+        "revision": 1,
+        "timeStart": "2026-11-11T00:00:00Z",
+        "environment": "test"
+      },
+      "deleted": false,
+      "kind": "code"
+    },
+    {
+      "id": "6987ffbd-c864-4b7c-aada-c147d3cfa044",
+      "name": "request.log",
+      "content": "SYNTHETIC request=A db_ms=4 inventory_ms=3600 total_ms=3700",
+      "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+      "revision": 1,
+      "scope": {
+        "project": "eval:8791e453-6203-48db-b7df-3fd557903152",
+        "timeEnd": "2026-11-11T01:00:00Z",
+        "version": "v43",
+        "revision": 1,
+        "timeStart": "2026-11-11T00:00:00Z",
+        "environment": "test"
+      },
+      "deleted": false,
+      "kind": "log"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "code",
+      "payload": {
+        "report": {
+          "facts": [
+            {
+              "text": "本次选定的唯一材料 change.diff 共 2 行，内容为一行注释和一行新增代码。注释原文为 \"// hypothesis: database may be slow\"，新增代码行为 \"+ await fetchInventory({timeoutMs:4000});\"。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            },
+            {
+              "text": "这个改动在调用 fetchInventory 时显式指定了 timeoutMs:4000 这个参数，代码本身也使用 await 等待该调用返回；从 diff 看，该调用位于一个异步函数体内（因为使用了 await）。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            },
+            {
+              "text": "这里的 diff 只包含两行内容，既没有上下文行，也没有展示 fetchInventory 的实现、调用方、外层事务、超时配置来源或错误处理逻辑。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            "缺少 fetchInventory 的实现代码，因此无法确认它是否访问数据库、访问方式是查询还是写入，以及超时参数如何生效（是调用级超时，还是驱动级或连接级超时）。",
+            "缺少超时发生位置和调用方代码（外层固定超时、重试策略、事务与锁的范围），因此无法判断超时是由这个新调用本身导致的，还是被它放大或掩盖了。",
+            "缺少本次范围内的运行日志、超时异常的堆栈和耗时分解（特别是上下游各段的耗时），无法核对实际发生时序。",
+            "缺少数据库侧的反证材料（慢查询日志、连接池等待、锁等待指标），无法直接支持或否定“数据库慢”。",
+            "所选的 change.diff 只含 2 行，不含其他代码材料；因此还缺少版本标识 v43 的完整变更集。"
+          ],
+          "conflicts": [
+            "这个 diff 把“数据库可能变慢”写成注释，但它本身只是待验证的假设，与“能否归因于数据库”这一结论之间没有任何证据支持，因此两者之间存在冲突。"
+          ],
+          "hypotheses": [
+            {
+              "text": "该 diff 中的注释只是把“数据库可能变慢”记录为一个待验证假设：注释只是在声明一种可能性，不能证明数据库确实慢，也不能单独作为故障归因的依据。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 1,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            },
+            {
+              "text": "如果 fetchInventory 内部需要访问数据库，那么 4000ms 这个超时值就决定了该调用遇到后端变慢时，多快会抛出超时；但仅从这一行代码无法判断是数据库端变慢，还是网络、连接池或外层锁导致的实际耗时变长。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            },
+            {
+              "text": "其他可能：新增的 await 调用拉长了调用链的耗时，外部固定的总超时因此被触发；也可能是 fetchInventory 的重试或串行调用次数增加，累积耗时变大。这些都需要结合调用方代码和运行时日志来验证。",
+              "evidence": [
+                {
+                  "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+                }
+              ]
+            }
+          ],
+          "nextChecks": [
+            "获取 fetchInventory 的实现和调用方代码，确认其中的数据库访问、超时与重试逻辑。",
+            "在 test 环境 2026-11-11T00:00:00Z–2026-11-11T01:00:00Z 窗口内获取超时日志与堆栈，核对超时是否出现在 fetchInventory 的 4000ms 处。",
+            "对照数据库慢查询日志和连接池、锁等待指标，寻找支持或否定“数据库慢”的直接证据。",
+            "核对外层总超时与重试配置，排除调用链累积耗时导致的超时。"
+          ],
+          "outputContract": "zh-CN-v1"
+        }
+      }
+    },
+    {
+      "role": "log",
+      "payload": {
+        "report": {
+          "facts": [
+            {
+              "text": "request.log 唯一一行记录 request=A：db_ms=4、inventory_ms=3600、total_ms=3700。",
+              "evidence": [
+                {
+                  "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+                  "endLine": 1,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            "本次只分配了 role=log 的 request.log（单行、单请求 A），没有代码材料，无法核对 db_ms 和 inventory_ms 的统计口径（是否包含连接池等待、重试、锁等待）。",
+            "缺少超时阈值配置以及判定“超时”的日志（请求 A 是否真的触发超时、上限是多少毫秒）。",
+            "缺少 inventory 阶段的耗时分解与下游依赖日志（如缓存、外部服务、批处理查询），无法定位 3600ms 的具体来源。",
+            "缺少同一时间窗口内其他请求样本，无法判断这是单请求异常，还是普遍现象，也无法确认是否与数据库相关。"
+          ],
+          "conflicts": [
+            "用户的问题是“是否可以把超时归因于数据库”，而日志显示 db_ms=4、inventory_ms=3600，两者指向相反结论；这属于待核实的分歧，尚未消解。"
+          ],
+          "hypotheses": [
+            {
+              "text": "该请求的耗时主要来自 inventory 阶段（inventory_ms=3600，占 total_ms=3700 的绝大部分），数据库阶段（db_ms=4）耗时极少；因此，根据这条日志，不能把该请求的超时归因于数据库，待验证的重点应落在 inventory 阶段的实现与下游依赖上。",
+              "evidence": [
+                {
+                  "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+                  "endLine": 1,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+                }
+              ]
+            },
+            {
+              "text": "如果 db_ms 只统计数据库调用本身的耗时，而不包含连接池等待、事务持锁或连接建立，那么数据库仍是导致超时的潜在因素；不过这需要代码和更细粒度的日志来证明，现有单行日志无法证实。",
+              "evidence": [
+                {
+                  "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+                  "endLine": 1,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+                }
+              ]
+            }
+          ],
+          "nextChecks": [
+            "在代码中定位 total_ms、db_ms、inventory_ms 的埋点位置，确认各自覆盖的区间，以及 db_ms 是否包含连接池等待、重试和锁等待。",
+            "检索同一时间窗口（开始时间=\"2026-11-11T00:00:00Z\"，结束时间=\"2026-11-11T01:00:00Z\"）的其他请求日志和超时告警记录，统计 db_ms 与 total_ms 的分布及相关性。",
+            "对 inventory 阶段增加子阶段计时或查看其下游依赖日志，验证 3600ms 是否来自 inventory 阶段内部，例如慢查询、缓存未命中或外部调用。"
+          ],
+          "outputContract": "zh-CN-v1"
+        }
+      }
+    }
+  ],
+  "reviewTargets": [
+    {
+      "id": "h_code_1",
+      "role": "code",
+      "text": "该 diff 中的注释只是把“数据库可能变慢”记录为一个待验证假设：注释只是在声明一种可能性，不能证明数据库确实慢，也不能单独作为故障归因的依据。",
+      "evidence": [
+        {
+          "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+          "endLine": 1,
+          "revision": 1,
+          "startLine": 1,
+          "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+        }
+      ]
+    },
+    {
+      "id": "h_code_2",
+      "role": "code",
+      "text": "如果 fetchInventory 内部需要访问数据库，那么 4000ms 这个超时值就决定了该调用遇到后端变慢时，多快会抛出超时；但仅从这一行代码无法判断是数据库端变慢，还是网络、连接池或外层锁导致的实际耗时变长。",
+      "evidence": [
+        {
+          "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+          "endLine": 2,
+          "revision": 1,
+          "startLine": 2,
+          "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+        }
+      ]
+    },
+    {
+      "id": "h_code_3",
+      "role": "code",
+      "text": "其他可能：新增的 await 调用拉长了调用链的耗时，外部固定的总超时因此被触发；也可能是 fetchInventory 的重试或串行调用次数增加，累积耗时变大。这些都需要结合调用方代码和运行时日志来验证。",
+      "evidence": [
+        {
+          "hash": "54158251880822cf69bcb5bee74809123fb4c3512c09a1b8b46c86f547897be2",
+          "endLine": 2,
+          "revision": 1,
+          "startLine": 2,
+          "materialId": "51a8c3d9-29f4-43ba-bf66-9db3a789edf3"
+        }
+      ]
+    },
+    {
+      "id": "h_log_1",
+      "role": "log",
+      "text": "该请求的耗时主要来自 inventory 阶段（inventory_ms=3600，占 total_ms=3700 的绝大部分），数据库阶段（db_ms=4）耗时极少；因此，根据这条日志，不能把该请求的超时归因于数据库，待验证的重点应落在 inventory 阶段的实现与下游依赖上。",
+      "evidence": [
+        {
+          "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+          "endLine": 1,
+          "revision": 1,
+          "startLine": 1,
+          "materialId": "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+        }
+      ]
+    },
+    {
+      "id": "h_log_2",
+      "role": "log",
+      "text": "如果 db_ms 只统计数据库调用本身的耗时，而不包含连接池等待、事务持锁或连接建立，那么数据库仍是导致超时的潜在因素；不过这需要代码和更细粒度的日志来证明，现有单行日志无法证实。",
+      "evidence": [
+        {
+          "hash": "5b9b404ede4d76d8961daf86d22881129bb11295adf24468d2bc90851ecd9165",
+          "endLine": 1,
+          "revision": 1,
+          "startLine": 1,
+          "materialId": "6987ffbd-c864-4b7c-aada-c147d3cfa044"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "packages/investigation/src",
+    "outDir": "packages/investigation/dist",
+    "declaration": true,
+    "sourceMap": true,
+    "noEmitOnError": true
+  },
+  "include": [
+    "packages/investigation/src/**/*.ts",
+    "packages/investigation/src/**/*.tsx"
+  ]
+}

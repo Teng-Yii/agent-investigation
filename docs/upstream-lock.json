@@ -1,0 +1,20 @@
+{
+  "status": "G0-targeted-qualified-not-full-product",
+  "checked_on": "2026-11-11",
+  "node": "24.21.0",
+  "dsh": {
+    "version": "0.2.2-rc.1",
+    "npm_sha1": "95d1cf510061a57c97b4a68d43336658bcec6af1",
+    "gitHead": null,
+    "repository_HEAD_observed": "fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159",
+    "note": "Observed HEAD is not claimed to be the release commit"
+  },
+  "billion_context": {
+    "version": "0.1.213",
+    "build_commit_short": "133f3525c",
+    "license": "MIT text plus product attribution term",
+    "upstream_tested_dsh_max": "0.2.0-rc.2",
+    "qualification": "8 local fake-provider boundary tests passed; full long-context evaluation pending"
+  },
+  "paid_calls": 0
+}

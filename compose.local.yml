@@ -1,0 +1,18 @@
+name: agent-investigation-local
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: investigation_local
+    ports:
+      - "127.0.0.1:${INVESTIGATION_PG_PORT:-55440}:5432"
+    volumes:
+      - local-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d investigation_local"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+volumes:
+  local-data:

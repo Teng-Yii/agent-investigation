@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "defaultRoute": "deepseek",
+  "budgets": {
+    "CNY": {
+      "totalUnits": "10000000",
+      "maxCalls": 20,
+      "runUnits": "7000000"
+    },
+    "USD": {
+      "totalUnits": "5000000",
+      "maxCalls": 20,
+      "runUnits": "1500000"
+    }
+  },
+  "routes": [
+    {
+      "id": "deepseek",
+      "label": "DeepSeek Flash",
+      "protocol": "anthropic-messages",
+      "vendor": "deepseek",
+      "model": "deepseek-flash",
+      "baseUrl": "https://api.deepseek.com/anthropic",
+      "credentialEnv": "DEEPSEEK_API_KEY",
+      "currency": "CNY",
+      "price": {
+        "inputRate": "2000000",
+        "outputRate": "8000000",
+        "cacheReadRate": "40000",
+        "cacheWriteRate": "2000000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z",
+      "offPeakPrice": {
+        "inputRate": "1000000",
+        "outputRate": "4000000",
+        "cacheReadRate": "20000",
+        "cacheWriteRate": "1000000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true
+      }
+    },
+    {
+      "id": "qwen",
+      "label": "通义千问",
+      "protocol": "chat-completions",
+      "vendor": "qwen",
+      "model": "qwen-plus",
+      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "credentialEnv": "DASHSCOPE_API_KEY",
+      "currency": "CNY",
+      "price": {
+        "inputRate": "1000000",
+        "outputRate": "4000000",
+        "cacheReadRate": "1000000",
+        "cacheWriteRate": "1000000",
+        "maxInputTokens": 1048576,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true,
+        "inputTiers": [
+          {
+            "through": 131072,
+            "inputRate": "800000",
+            "outputRate": "2000000",
+            "cacheReadRate": "800000",
+            "cacheWriteRate": "800000"
+          },
+          {
+            "through": 262144,
+            "inputRate": "2400000",
+            "outputRate": "20000000",
+            "cacheReadRate": "2400000",
+            "cacheWriteRate": "2400000"
+          },
+          {
+            "through": 1048576,
+            "inputRate": "4800000",
+            "outputRate": "48000000",
+            "cacheReadRate": "4800000",
+            "cacheWriteRate": "4800000"
+          }
+        ]
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z"
+    },
+    {
+      "id": "gpt",
+      "label": "GPT",
+      "protocol": "openai-responses",
+      "vendor": "openai",
+      "model": "gpt-4.1",
+      "baseUrl": "https://api.openai.com/v1",
+      "credentialEnv": "OPENAI_API_KEY",
+      "currency": "USD",
+      "price": {
+        "inputRate": "2000000",
+        "outputRate": "8000000",
+        "cacheReadRate": "500000",
+        "cacheWriteRate": "2000000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://developers.openai.com/api/docs/pricing",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z"
+    },
+    {
+      "id": "claude",
+      "label": "Claude API",
+      "protocol": "anthropic-messages",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "baseUrl": "https://api.anthropic.com",
+      "credentialEnv": "ANTHROPIC_API_KEY",
+      "currency": "USD",
+      "price": {
+        "inputRate": "3000000",
+        "outputRate": "15000000",
+        "cacheReadRate": "300000",
+        "cacheWriteRate": "3750000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true,
+        "cacheWrite1hRate": "6000000"
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "protocol": "claude-code",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "baseUrl": "https://api.anthropic.com",
+      "credentialEnv": "ANTHROPIC_API_KEY",
+      "currency": "USD",
+      "price": {
+        "inputRate": "3000000",
+        "outputRate": "15000000",
+        "cacheReadRate": "300000",
+        "cacheWriteRate": "3750000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true,
+        "cacheWrite1hRate": "6000000"
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z"
+    },
+    {
+      "id": "gateway",
+      "label": "自定义兼容网关",
+      "protocol": "chat-completions",
+      "vendor": "custom",
+      "model": "your-model-id",
+      "baseUrl": "https://gateway.example.invalid/v1",
+      "credentialEnv": "GATEWAY_API_KEY",
+      "currency": "USD",
+      "price": {
+        "inputRate": "1000000",
+        "outputRate": "2000000",
+        "cacheReadRate": "1000000",
+        "cacheWriteRate": "1000000",
+        "maxInputTokens": 128000,
+        "maxOutputTokens": 4096,
+        "reasoningIncludedInOutput": true
+      },
+      "priceVersion": "example-replace-before-use",
+      "priceSource": "https://gateway.example.invalid/prices",
+      "priceCapturedAt": "2000-01-01T00:00:00Z",
+      "priceExpiresAt": "2000-01-02T00:00:00Z"
+    }
+  ]
+}

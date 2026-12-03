@@ -1,0 +1,83 @@
+```json
+{
+  "facts": [
+    {
+      "text": "所提供的补丁将 pool.max 由 20 改为 2，即连接池上限被大幅下调。",
+      "evidence": [
+        {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 2,
+          "endLine": 3
+        }
+      ]
+    },
+    {
+      "text": "补丁内的注释写明部署状态必须由运行时证据核实，因此该配置变更是否已实际生效无法由本材料判定。",
+      "evidence": [
+        {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    },
+    {
+      "text": "材料首行标注其为仅用于验收的合成材料，说明该文件不代表真实生产代码或已上线配置。",
+      "evidence": [
+        {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "text": "若 pool.max=2 在环境标识为 acceptance、版本标识为 pilot-v102 的运行配置中实际生效，且并发请求数超过 2，则获取连接会出现排队，进而可能表现为获取连接阶段耗时上升甚至超时。此为静态推断，尚不构成因果证明。",
+      "evidence": [
+        {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 2,
+          "endLine": 3
+        }
+      ]
+    },
+    {
+      "text": "超时也可能源于连接池之外的因素，例如慢查询、下游依赖延迟或锁等待；缩小 pool.max 只是降低了吞吐余量，并不必然构成超时根因。",
+      "evidence": [
+        {
+          "materialId": "fca4b8ac-4299-4b3e-ba28-dba6acc62346",
+          "revision": 1,
+          "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    "材料被标注为仅用于验收的合成补丁，无法与实际部署于环境标识 acceptance、版本标识 pilot-v102 的配置状态对应，因此不能据此判断该 pool.max 变更是否存在于目标环境中。"
+  ],
+  "missing": [
+    "缺少环境标识 acceptance、版本标识 pilot-v102 在 2026-11-13T02:00:00.000Z 至 2026-11-13T03:00:00.000Z 窗口内实际生效的 pool.max 运行时取值与部署记录。",
+    "缺少超时日志与异常堆栈，无法判断超时发生在获取连接阶段还是查询或网络阶段。",
+    "缺少连接池指标（活跃连接数、等待数、获取连接等待耗时、超时计数），无法量化连接池排队程度。",
+    "缺少同窗口并发请求量与查询耗时分布、下游延迟数据，无法排除其他并发因素。"
+  ],
+  "nextChecks": [
+    "从 acceptance 环境读取版本标识 pilot-v102 实际生效的 pool.max 配置值与部署时间，核对是否为 2。",
+    "检索窗口内超时异常的原始日志与堆栈，确认失败阶段是否涉及获取连接等待。",
+    "采集同一窗口连接池指标并与超时发生时刻对齐，观察是否存在饱和与排队上升。",
+    "在受控条件下临时上调 pool.max 后以相同负载重放，若超时明显减少则支持连接池等待假设，否则转向慢查询与下游延迟排查。"
+  ]
+}
+```

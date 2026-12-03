@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "id": "R1",
+      "initialMaterials": [
+        {
+          "name": "pool-change.diff",
+          "kind": "code",
+          "content": "SYNTHETIC ACCEPTANCE ONLY\n- pool.max = 20\n+ pool.max = 2\n// Deployment status must be verified from runtime evidence.",
+          "sha256": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140"
+        },
+        {
+          "name": "request.log",
+          "kind": "log",
+          "content": "SYNTHETIC ACCEPTANCE ONLY env=acceptance version=pilot-v102\nrequest=301 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1800 sql_ms=5 upstream_ms=20 total_ms=1850 status=504\nrequest=302 concurrent=20 pool_active=2 pool_waiters=18 pool_wait_ms=1750 sql_ms=4 upstream_ms=18 total_ms=1800 status=504",
+          "sha256": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8"
+        }
+      ]
+    }
+  ]
+}

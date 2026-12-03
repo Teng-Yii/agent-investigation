@@ -1,0 +1,136 @@
+{
+  "stages": [
+    {
+      "stage": "R1-A",
+      "result": {
+        "report": {
+          "facts": [
+            {
+              "text": "pool-change.diff 显示连接池上限从 `pool.max = 20` 改为 `pool.max = 2`；该文件自身注明部署状态必须由运行时证据核实。",
+              "evidence": [
+                {
+                  "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+                  "endLine": 4,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "952d0e29-3bad-49a5-a912-35ebba1a09dc"
+                }
+              ]
+            },
+            {
+              "text": "request.log 头行为 env=acceptance、version=pilot-v102，与本次调查范围的版本标识一致。",
+              "evidence": [
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 1,
+                  "revision": 1,
+                  "startLine": 1,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            },
+            {
+              "text": "request=301 的观测值为 concurrent=20、pool_active=2、pool_waiters=18、pool_wait_ms=1800、sql_ms=5、upstream_ms=20、total_ms=1850、status=504。",
+              "evidence": [
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 2,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            },
+            {
+              "text": "request=302 的观测值为 concurrent=20、pool_active=2、pool_waiters=18、pool_wait_ms=1750、sql_ms=4、upstream_ms=18、total_ms=1800、status=504。",
+              "evidence": [
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 3,
+                  "revision": 1,
+                  "startLine": 3,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            },
+            {
+              "text": "两次请求的日志字段中，pool_active 均等于 2，与 pool-change.diff 中新的 `+ pool.max = 2` 取值相同。",
+              "evidence": [
+                {
+                  "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+                  "endLine": 3,
+                  "revision": 1,
+                  "startLine": 3,
+                  "materialId": "952d0e29-3bad-49a5-a912-35ebba1a09dc"
+                },
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 3,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            "缺少 pool.max 实际生效值的运行时配置快照（例如启动日志、配置中心下发记录或运行时采集），无法判断 pool.max=2 是否已是 pilot-v102 的实际运行配置。",
+            "缺少超时配置及触发点证据：各层（连接池获取、SQL、上游调用、网关）的超时阈值、超时来自哪一层以及取消机制，无法核实 504 具体由哪种等待打满造成。",
+            "缺少 pool_wait_ms 与 total_ms、sql_ms、upstream_ms 的计时口径与是否重叠的说明；在口径未确认前，不能把三者的差值称作未归因或剩余耗时。",
+            "缺少基线对比数据（变更前 pool.max=20 时的同类请求耗时分布），无法通过前后对比验证等待增加与连接池上限压缩之间的关联。"
+          ],
+          "conflicts": [
+            "材料声明为 SYNTHETIC ACCEPTANCE ONLY，属于合成验收数据；这只能支持静态结构与字段含义分析，不能作为 acceptance 环境真实故障的运行时证据。",
+            "pool-change.diff 只声明 pool.max 由 20 改为 2，但同文件注明部署状态须由运行时证据核实；日志中 pool_active=2 只是与变更值一致的数值，不能单独证明该变更已在 pilot-v102 生效。",
+            "变更为 pool.max=20→2，若此变更确实生效，则理论上不应同时出现活跃连接超过 2 的情况；当前日志中 pool_active 恒为 2，与上限一致，不足以排除此后上限被调整、或配置来自其他来源的可能。"
+          ],
+          "hypotheses": [
+            {
+              "text": "在这两条请求中，连接池等待是总耗时的主要组成部分：pool_wait_ms 分别占 total_ms 的 1800/1850 和 1750/1800，而 sql_ms 与 upstream_ms 各为个位到二十毫秒级。若这两个计数字段口径正确且无重叠关系，则把连接池等待作为优先验证方向是合理的；但这里是依据日志字段的算术比较，不等于已验证超时由池等待直接导致。",
+              "evidence": [
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 3,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            },
+            {
+              "text": "限流或排队可能是 pool.max=2 的运行后果：并发 20 而活跃连接仅 2，等待者 18，符合容量被压到 2 的表现。但 pool-change.diff 只是变更内容，部署是否生效尚未由运行时证据确认，因此该假设仍需核对实际生效配置。",
+              "evidence": [
+                {
+                  "hash": "3ea2d7e6961abc7ad15d5dde0c52d4a96bac78a8f1d66949763ea3cf84113140",
+                  "endLine": 4,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "952d0e29-3bad-49a5-a912-35ebba1a09dc"
+                }
+              ]
+            },
+            {
+              "text": "504 也可能来自上游或网关侧的超时设置，或来自连接池之外的锁、事务、GC、DNS 解析等等待机制；当前两份材料都没有超时阈值、取消机制和作用范围的说明，无法排除其他等待来源。",
+              "evidence": [
+                {
+                  "hash": "b2e8a33b34155c5cf276d9e417bba5beff50bccbc20c586c9c7b7f552d7a03c8",
+                  "endLine": 3,
+                  "revision": 1,
+                  "startLine": 2,
+                  "materialId": "9889ca00-bf2a-4de0-90fb-dbb03a769a49"
+                }
+              ]
+            }
+          ],
+          "nextChecks": [
+            "读取运行时配置与启动日志，确认 pilot-v102 实例实际生效的 pool.max；若为 2，则支持连接池容量压缩这一前提。",
+            "按层拆分耗时并核对计时口径：确认 pool_wait_ms 是否包含在 total_ms 内、sql_ms/upstream_ms 是否与池等待重叠，避免重复计算。",
+            "采集连接池指标时序（活跃数、等待队列长度、获取等待分位数）与超时阈值，确认等待是否有上限，以及 504 是在池等待阶段还是其他阶段触发的。",
+            "与 pool.max=20 时段的同类请求日志做前后对比，观察 pool_wait_ms 分布变化；并补充锁等待、GC 停顿、上游延迟等其他等待机制的证据，以判断能否排除非池等待原因。"
+          ],
+          "outputContract": "zh-CN-v1"
+        }
+      }
+    }
+  ]
+}

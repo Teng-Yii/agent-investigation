@@ -1,0 +1,17 @@
+{
+  "version": "draft-v1",
+  "frozen_config_hash": null,
+  "mode": "test",
+  "write_test_answers_to_memory": false,
+  "arms": {
+    "B1": {"strategy":"strong-single","context":"native","tools":["material_list","material_search","material_read","memory_search","memory_read","skill_read"],"memory":"cold"},
+    "B2": {"strategy":"strong-multi","context":"native","tools":["material_list","material_search","material_read","memory_search","memory_read","skill_read"],"memory":"cold"},
+    "B3": {"strategy":"tiered","context":"native","tools":["material_list","material_search","material_read","memory_search","memory_read","skill_read"],"memory":"cold"},
+    "B4": {"strategy":"dynamic","context":"native","tools":["material_list","material_search","material_read","memory_search","memory_read","skill_read"],"memory":"cold"}
+  },
+  "context_experiments": {"C0":"native, fixed routing, cold", "C1":"billion, fixed routing, cold", "C2":"billion, dynamic routing, isolated warm seed"},
+  "bootstrap": {"seed":20261111,"samples":10000},
+  "planned_counts": {"dev":24,"calibration":12,"test":40},
+  "repeats":3,
+  "real_pilot": {"cases":6,"authorized":false}
+}

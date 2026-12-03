@@ -1,0 +1,154 @@
+{
+  "markdown": "我核查了同一观测入口的最新快照。和上一轮相比，关键变化是这次补上了库存服务内部阶段记录，因此现在可以指出耗时主要落在哪一段。不过，这一段内部的成因仍未查明。\n\n## 事实\n\n| 观察 | 数值或原文 | 来源 |\n|---|---|---|\n| r817（trace t-7c93）网关返回 504，total_ms=3090，pool_acquire_ms=2，inventory_rpc_ms=3020 | 同一请求各计时可能重叠 | 新材料 第10–19行 |\n| 库存阶段记录（同一 trace）：queue_ms=2891，execute_ms=43 | 自述“本条记录只描述该请求，未提供队列成因” | 新材料 第24–29行 |\n| 对比请求 r819（t-other）：pool_acquire_ms=2800，inventory_rpc_ms=4 | 不同请求、不同 trace | 新材料 第20–24行 |\n| 采集来源为“订单观测平台”，scopeBinding 为“user-selected; deployment not verified”；正文标 “SYNTHETIC ACCEPTANCE ONLY” | 截断：否 | 新材料 第1–5行 |\n\n## 主要结论\n\nr817 的耗时主要落在**库存服务的队列等待**这一段：库存阶段里 queue_ms 为 2891，占 inventory_rpc_ms（3020）的绝大部分，而 execute_ms 仅 43。连接池等待（2 毫秒）可以基本排除，但不代表其他等待机制被排除。\n\n需要说明的口径限制：材料明确说各计时可能重叠，因此我没有把 3020 与 3090 的差当作“剩余耗时”，也没有把 2891 与 43 直接加总去证明未覆盖时间。queue_ms 与 inventory_rpc_ms 的关系（是否包含在 3020 内）只体现为量级吻合，属于推断性质。\n\n## 与上一轮相比的变化\n\n- **补上缺口**：上一轮写“缺少库存服务内部阶段记录”，现在已消解，库存阶段内部已被拆成队列等待与执行两段。\n- **判断强化**：耗时指向库存 RPC 的假设，从“仅有量级对比”升级为“有同 trace 的阶段记录直接支撑”。\n- **新增缺口**：上一轮不知道的“队列成因”现在成为核心未知，材料写明“未提供队列成因”。\n- **未变**：r819 仍是另一请求的高池等待，不能套用到 r817；504 是否由网关超时策略触发仍未知；部署版本仍未验证。\n- **未启动协作**：代码与日志角色本次未启动（仅选定了一个 web 观测源），因此没有代码或日志侧佐证，这是全局材料缺口，不是某个角色的局部结论。\n\n## 待核实\n\n1. 库存服务队列的成因：是服务实例饱和、上游请求突发、下游依赖阻塞还是线程或连接排队？需要库存服务的入口和出队日志、并发与队列长度指标。\n2. 阶段字段口径：queue_ms 是否包含在 inventory_rpc_ms 内，以及是否含网络传输；需要字段定义文档。\n3. 504 触发机制：需要网关对 t-7c93 的请求与超时日志，核对阈值与取消时机。当前只有配置层面的说法，不能证明线上生效。\n4. 版本绑定：需确认返回该数据的部署版本与所选版本标识一致；当前采集自述部署未经验证。\n\n**核心判断**：耗时主要在库存服务的队列等待段（约 2.9 秒），执行段仅 43 毫秒；但“队列为何积压”仍需独立的运行时证据才能定位。\n\n```json\n{\n  \"facts\": [\n    {\n      \"text\": \"r817（trace t-7c93）的观测记录为 gateway_status 504、total_ms 3090、pool_acquire_ms 2、inventory_rpc_ms 3020，且该记录自述同一请求的各计时可能重叠。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 10, \"endLine\": 19}\n      ]\n    },\n    {\n      \"text\": \"同一快照新增了 inventory_detail 段落，trace 为 t-7c93，queue_ms 为 2891、execute_ms 为 43，并声明本条记录只描述该请求、未提供队列成因。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 24, \"endLine\": 29}\n      ]\n    },\n    {\n      \"text\": \"同一快照中 r819（trace t-other）的记录为 pool_acquire_ms 2800、inventory_rpc_ms 4，与 r817 的计时结构相反，二者是不同请求、不同 trace。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 20, \"endLine\": 24}\n      ]\n    },\n    {\n      \"text\": \"本次采集来自订单观测平台，采集时间为 2026-11-18T07:13:11.189Z，截断为否；元数据声明 scopeBinding 为 user-selected; deployment not verified，正文以 SYNTHETIC ACCEPTANCE ONLY 标记。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 1, \"endLine\": 5},\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 6, \"endLine\": 7}\n      ]\n    },\n    {\n      \"text\": \"较早一版快照中同一 r817 条目的 scope 文字仍写“当前缺少库存服务内部阶段记录”，而新快照已包含 inventory_detail，说明补充记录来自同一观测入口的后续返回。\",\n      \"evidence\": [\n        {\"materialId\": \"b574063b-d1e7-4cb1-b7b1-b7c7005c5190\", \"revision\": 1, \"hash\": \"1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df\", \"startLine\": 14, \"endLine\": 15},\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 24, \"endLine\": 29}\n      ]\n    }\n  ],\n  \"hypotheses\": [\n    {\n      \"text\": \"r817 的耗时主要集中在库存服务的队列等待段：trace t-7c93 的库存阶段 queue_ms 2891 远大于 execute_ms 43，量级上也接近 inventory_rpc_ms 3020；但由于材料声明各计时可能重叠，且未定义 queue_ms 与 inventory_rpc_ms 的包含关系，不能据此加总或断言剩余耗时。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 14, \"endLine\": 29}\n      ]\n    },\n    {\n      \"text\": \"连接池等待不是 r817 的主耗时来源；该判断仅削弱“r817 主耗时在池获取”这一特定解释，不能排除其作为 r819 等其它请求的等待机制，也不能排除 r817 上仍有其它未记录的等待环节。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 14, \"endLine\": 24}\n      ]\n    },\n    {\n      \"text\": \"504 可能是网关在等待上游库存响应期间按超时策略返回，而非库存服务自身返回错误；库存侧 queue_ms 与网关超时阈值的关系需要网关运行时日志才能验证。\",\n      \"evidence\": [\n        {\"materialId\": \"22463672-daaa-4e82-b156-695e83508244\", \"revision\": 1, \"hash\": \"531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05\", \"startLine\": 10, \"endLine\": 15}\n      ]\n    }\n  ],\n  \"conflicts\": [\n    \"上一轮报告称缺少库存服务内部阶段记录，本轮快照新增了 inventory_detail（queue_ms 2891、execute_ms 43），该缺口已由同一观测入口的后续返回补上；较早快照第14–15行的 scope 文字因此过时，保留为版本差异说明。\",\n    \"r817 与 r819 的耗时结构相反（r817 库存 RPC 3020ms、池获取 2ms；r819 池获取 2800ms、库存 RPC 4ms），两者是不同请求、不同 trace，不构成同一环节的双向证据，也不能互相套用。\",\n    \"快照标记为 SYNTHETIC ACCEPTANCE ONLY，且 scopeBinding 声明部署未经验证；这些数值只能代表该次授权采集接口的返回内容，不能等同于当前范围内已部署版本的实测状态。\"\n  ],\n  \"missing\": [\n    \"库存队列积压的成因未提供：缺少库存服务实例维度的排队长度、并发数、上游请求速率，以及出队后执行段的下游调用记录。\",\n    \"缺少 queue_ms、execute_ms 与 inventory_rpc_ms、total_ms 的计量口径定义，无法确认各阶段是否互斥或相互包含，也不能据此计算未覆盖耗时。\",\n    \"缺少网关对 trace t-7c93 的请求时间线与超时触发记录，无法核对 504 的产生机制与超时阈值的实际生效情况。\",\n    \"本次仅授权一个 web 观测源，没有代码仓库或日志数据源；代码与日志角色协作未能启动（返回 status 为 unavailable），实现层与运行细节缺少独立佐证。\"\n  ],\n  \"nextChecks\": [\n    \"拉取 t-7c93 在库存服务的入口/出队日志与排队指标，按时间戳确认 2891 毫秒等待发生在哪个实例与哪种资源（线程、连接、下游依赖）上。\",\n    \"获取观测平台对 queue_ms、execute_ms、inventory_rpc_ms、total_ms 的字段定义文档，确认各阶段是否互斥。\",\n    \"获取网关对 t-7c93 的请求/响应日志，确认 504 是网关超时触发还是上游返回，并核对当时实际生效的超时阈值。\",\n    \"补充代码仓库或日志数据源后重试代码与日志角色协作，核对库存阶段计时的埋点实现与部署版本是否与所选版本标识一致。\"\n  ]\n}\n```",
+  "review": {
+    "facts": [
+      {
+        "text": "r817（trace t-7c93）的观测记录为 gateway_status 504、total_ms 3090、pool_acquire_ms 2、inventory_rpc_ms 3020，且该记录自述同一请求的各计时可能重叠。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 10,
+            "endLine": 19
+          }
+        ]
+      },
+      {
+        "text": "同一快照新增了 inventory_detail 段落，trace 为 t-7c93，queue_ms 为 2891、execute_ms 为 43，并声明本条记录只描述该请求、未提供队列成因。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 24,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "同一快照中 r819（trace t-other）的记录为 pool_acquire_ms 2800、inventory_rpc_ms 4，与 r817 的计时结构相反，二者是不同请求、不同 trace。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 20,
+            "endLine": 24
+          }
+        ]
+      },
+      {
+        "text": "本次采集来自订单观测平台，采集时间为 2026-11-18T07:13:11.189Z，截断为否；元数据声明 scopeBinding 为 user-selected; deployment not verified，正文以 SYNTHETIC ACCEPTANCE ONLY 标记。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 1,
+            "endLine": 5
+          },
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 6,
+            "endLine": 7
+          }
+        ]
+      },
+      {
+        "text": "较早一版快照中同一 r817 条目的 scope 文字仍写“当前缺少库存服务内部阶段记录”，而新快照已包含 inventory_detail 段，说明补充记录来自同一观测入口的后续返回。",
+        "evidence": [
+          {
+            "materialId": "b574063b-d1e7-4cb1-b7b1-b7c7005c5190",
+            "revision": 1,
+            "hash": "1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df",
+            "startLine": 14,
+            "endLine": 15
+          },
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 24,
+            "endLine": 29
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "text": "r817 的耗时主要集中在库存服务的队列等待段：trace t-7c93 的库存阶段 queue_ms 2891 远大于 execute_ms 43，量级上也接近 inventory_rpc_ms 3020；但因材料声明各计时可能重叠，且未定义 queue_ms 与 inventory_rpc_ms 的包含关系，不能据此加总或断言剩余耗时。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 14,
+            "endLine": 29
+          }
+        ]
+      },
+      {
+        "text": "连接池等待不是 r817 的主耗时来源；该判断仅削弱“r817 主耗时在池获取”这一特定解释，不能排除其作为 r819 等其它请求的等待机制，也不能排除 r817 上仍有其它未记录的等待环节。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 14,
+            "endLine": 24
+          }
+        ]
+      },
+      {
+        "text": "504 可能是网关在等待上游库存响应期间按超时策略返回，而非库存服务自身返回错误；库存侧 queue_ms 与网关超时阈值的关系需网关运行时日志才能验证。",
+        "evidence": [
+          {
+            "materialId": "22463672-daaa-4e82-b156-695e83508244",
+            "revision": 1,
+            "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+            "startLine": 10,
+            "endLine": 15
+          }
+        ]
+      }
+    ],
+    "conflicts": [
+      "上一轮报告称缺少库存服务内部阶段记录，本轮快照新增了 inventory_detail（queue_ms 2891、execute_ms 43），该缺口已由同一观测入口的后续返回补上；较早快照第14至15行的 scope 文字因此过时，保留为版本差异说明。",
+      "r817 与 r819 的耗时结构相反（r817 库存 RPC 3020 毫秒、池获取 2 毫秒；r819 池获取 2800 毫秒、库存 RPC 4 毫秒），两者是不同请求、不同 trace，不构成同一环节的双向证据，也不能互相套用。",
+      "快照标记为 SYNTHETIC ACCEPTANCE ONLY，且 scopeBinding 声明部署未经验证；这些数值只能代表该次授权采集接口的返回内容，不能等同于当前范围内已部署版本的实测状态。"
+    ],
+    "missing": [
+      "库存队列积压的成因未提供：缺少库存服务实例维度的排队长度、并发数、上游请求速率，以及出队后执行段的下游调用记录。",
+      "缺少 queue_ms、execute_ms 与 inventory_rpc_ms、total_ms 的计量口径定义，无法确认各阶段是否互斥或相互包含，也不能据此计算未覆盖耗时。",
+      "缺少网关对 trace t-7c93 的请求时间线与超时触发记录，无法核对 504 的产生机制与超时阈值的实际生效情况。",
+      "本次仅授权一个 web 观测源，没有代码仓库或日志数据源；代码与日志角色协作未能启动（返回 status 为 unavailable），实现层与运行细节缺少独立佐证。"
+    ],
+    "nextChecks": [
+      "拉取 t-7c93 在库存服务的入口与出队日志及排队指标，按时间戳确认 2891 毫秒等待发生在哪个实例与哪种资源（线程、连接、下游依赖）上。",
+      "获取观测平台对 queue_ms、execute_ms、inventory_rpc_ms、total_ms 的字段定义文档，确认各阶段是否互斥。",
+      "获取网关对 t-7c93 的请求与响应日志，确认 504 是网关超时触发还是上游返回，并核对当时实际生效的超时阈值。",
+      "补充代码仓库或日志数据源后重试代码与日志角色协作，核对库存阶段计时的埋点实现与部署版本是否与所选版本标识一致。"
+    ]
+  },
+  "materials": [
+    {
+      "id": "b574063b-d1e7-4cb1-b7b1-b7c7005c5190",
+      "kind": "document",
+      "name": "collection-964a437f-d00d-4ddb-883b-e45435e1bdf0.txt",
+      "content": "采集证据快照\n来源与查询：{\"sourceId\":\"1f8e75b9-8c5f-4ec8-8e3a-dc3c88fe854f\",\"sourceName\":\"订单观测平台\",\"sourceKind\":\"web\",\"collectedAt\":\"2026-11-18T07:11:37.139Z\",\"request\":{\"kind\":\"web\"},\"truncated\":false,\"details\":{\"url\":\"http://127.0.0.1:56181/observations\",\"status\":200,\"contentType\":\"application/json\",\"links\":[]},\"scopeBinding\":\"user-selected; deployment not verified\"}\n截断：否（仍须核对采集范围）\n以下为采集时的脱敏数据，不证明其它时间或环境状态：\n{\n  \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\",\n  \"observations\": [\n    {\n      \"request\": \"r817\",\n      \"trace\": \"t-7c93\",\n      \"gateway_status\": 504,\n      \"total_ms\": 3090,\n      \"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"\n    },\n    {\n      \"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4\n    }\n  ]\n}",
+      "hash": "1d4d98939f388e93d18056dbcdb59ae8f9644d27e451de071fe7b3fc464704df",
+      "revision": 1
+    },
+    {
+      "id": "22463672-daaa-4e82-b156-695e83508244",
+      "kind": "document",
+      "name": "collection-c86f0088-bc55-47f1-8242-9929dba413b0.txt",
+      "content": "采集证据快照\n来源与查询：{\"sourceId\":\"1f8e75b9-8c5f-4ec8-8e3a-dc3c88fe854f\",\"sourceName\":\"订单观测平台\",\"sourceKind\":\"web\",\"collectedAt\":\"2026-11-18T07:13:11.189Z\",\"request\":{\"kind\":\"web\"},\"truncated\":false,\"details\":{\"url\":\"http://127.0.0.1:56181/observations\",\"status\":200,\"contentType\":\"application/json\",\"links\":[]},\"scopeBinding\":\"user-selected; deployment not verified\"}\n截断：否（仍须核对采集范围）\n以下为采集时的脱敏数据，不证明其它时间或环境状态：\n{\n  \"fixture\": \"SYNTHETIC ACCEPTANCE ONLY\",\n  \"observations\": [\n    {\n      \"request\": \"r817\",\n      \"trace\": \"t-7c93\",\n      \"gateway_status\": 504,\n      \"total_ms\": 3090,\n      \"pool_acquire_ms\": 2,\n      \"inventory_rpc_ms\": 3020,\n      \"scope\": \"同一请求的观测；各计时可能重叠。当前缺少库存服务内部阶段记录。\"\n    },\n    {\n      \"request\": \"r819\",\n      \"trace\": \"t-other\",\n      \"pool_acquire_ms\": 2800,\n      \"inventory_rpc_ms\": 4\n    }\n  ],\n  \"inventory_detail\": {\n    \"trace\": \"t-7c93\",\n    \"queue_ms\": 2891,\n    \"execute_ms\": 43,\n    \"scope\": \"本条记录只描述该请求，未提供队列成因。\"\n  }\n}",
+      "hash": "531c38a6f693fc88a5cb6951cf26c97639ab45e8f70a839bf03602bb8a210e05",
+      "revision": 1
+    }
+  ]
+}

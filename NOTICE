@@ -1,0 +1,22 @@
+Agent Investigation — source distribution
+
+Required Notice: Copyright (c) 2026 Teng-Yii (https://github.com/Teng-Yii)
+
+Project-authored source, documentation and synthetic examples are licensed under
+the PolyForm Noncommercial License 1.0.0 in LICENSE, unless stated otherwise.
+This license does not grant permission for commercial use.
+
+Third-party components retain their own licenses and rights.
+This source distribution excludes installed dependencies, downloaded native binaries,
+databases, credentials and runtime archives.
+
+Runtime dependencies and design references are recorded in docs/attribution.md and
+package-lock.json. Retain the full texts in:
+- docs/licenses/dsh-LICENSE
+- docs/licenses/billion-context-LICENSE (includes product-surface attribution term)
+- docs/release/third-party-notices/modelcontextprotocol-client-2.3.0-LICENSE
+- docs/release/third-party-notices/modelcontextprotocol-core-2.3.0-LICENSE
+
+Do not replace the MCP mixed transition license text with a generic Apache template.
+If dependencies/native binaries are redistributed later, perform a separate complete
+inventory, including LibreOffice/MPL and image-library/LGPL notices.

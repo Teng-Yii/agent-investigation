@@ -1,0 +1,86 @@
+{
+  "status": "incomplete",
+  "cases": [
+    {
+      "id": "timeout-v42",
+      "source_family": "synthetic-timeout-v42",
+      "split": "dev",
+      "category": "connection-pool",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "scan-plan",
+      "source_family": "synthetic-scan-plan",
+      "split": "dev",
+      "category": "sql-plan",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "downstream-timeout",
+      "source_family": "synthetic-downstream-timeout",
+      "split": "dev",
+      "category": "downstream",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "version-mismatch",
+      "source_family": "synthetic-version-mismatch",
+      "split": "dev",
+      "category": "configuration",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "missing-evidence",
+      "source_family": "synthetic-missing-evidence",
+      "split": "dev",
+      "category": "insufficient",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "misleading-history",
+      "source_family": "synthetic-misleading-history",
+      "split": "dev",
+      "category": "memory-scope",
+      "source": "project-authored synthetic fixture",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "cross-source-counterexample",
+      "source_family": "synthetic-design-cross-source-counterexample",
+      "split": "dev",
+      "category": "downstream",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "optional-evidence-gap",
+      "source_family": "synthetic-design-optional-evidence-gap",
+      "split": "dev",
+      "category": "insufficient",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    },
+    {
+      "id": "prior-version-lead",
+      "source_family": "synthetic-design-prior-version-lead",
+      "split": "dev",
+      "category": "memory-scope",
+      "source": "project-authored independent synthetic counterexample; not human-reviewed gold",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "truth_reviewed": false
+    }
+  ]
+}
